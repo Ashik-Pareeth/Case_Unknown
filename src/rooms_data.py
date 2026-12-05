@@ -527,10 +527,18 @@ ROOMS_DATA = {
         ],
         "floor_decor": [
             {"prop": "rug", "pos": (370, 240)},
-            {"prop": "evidence_marker", "pos": (312, 362)},
             {"prop": "wastebasket", "pos": (798, 450), "hitbox": (807, 485, 36, 20)},
         ],
         "furniture": [
+            {
+                "prop": "dead_body",
+                "pos": (286, 348),
+                "hitbox": (298, 368, 88, 40),
+                "id": "hale_body",
+                "name": "Martin Hale's Body",
+                "description": "Senior Archivist Martin Hale lies motionless on the floorboards beside his desk. His coat is twisted from a brief struggle.",
+                "obj_type": "examinable",
+            },
             {
                 "prop": "crime_desk",
                 "pos": (390, 245),

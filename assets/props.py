@@ -873,6 +873,63 @@ SVG_EVIDENCE_MARKER = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44
 <path d="m20 21 4-3v14m-5 0h10" fill="none" stroke="#30291e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>"""
 
+SVG_DEAD_BODY = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 74" width="112" height="74">
+  <defs>
+    <radialGradient id="bloodPool" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4e1118" stop-opacity="0.92"/>
+      <stop offset="70%" stop-color="#681822" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#3a0b10" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="victimCoat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#353944"/>
+      <stop offset="55%" stop-color="#252831"/>
+      <stop offset="100%" stop-color="#171920"/>
+    </linearGradient>
+    <linearGradient id="victimTrousers" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#23262e"/>
+      <stop offset="100%" stop-color="#14161b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Floor contact shadow -->
+  <ellipse cx="56" cy="44" rx="46" ry="19" fill="#09080a" opacity="0.52"/>
+
+  <!-- Subtle dark crimson pool beneath upper torso -->
+  <path d="M52 24 Q68 18 82 25 Q92 33 84 44 Q72 52 56 47 Q44 40 52 24 Z" fill="url(#bloodPool)"/>
+  <ellipse cx="72" cy="34" rx="13" ry="8" fill="#440e14" opacity="0.65"/>
+
+  <!-- Legs and shoes (left side of sprite) -->
+  <path d="M18 40 L46 33 L49 43 L22 51 Z" fill="url(#victimTrousers)" stroke="#0d0e12" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M22 48 L48 41 L51 50 L25 57 Z" fill="#1b1d24" stroke="#0d0e12" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Dress shoes -->
+  <path d="M12 41 Q15 37 21 39 L22 49 L13 48 Q10 45 12 41 Z" fill="#0e0f13" stroke="#060708" stroke-width="1.8"/>
+  <path d="M15 50 Q19 46 25 48 L26 57 L16 56 Q13 53 15 50 Z" fill="#0e0f13" stroke="#060708" stroke-width="1.8"/>
+
+  <!-- Outstretched back arm toward the desk -->
+  <path d="M68 25 Q77 16 88 18 L92 24 Q81 24 74 31 Z" fill="#23262f" stroke="#0d0e12" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="92" cy="21" rx="4.5" ry="3.2" fill="#bfa38a" stroke="#0d0e12" stroke-width="1.4"/>
+
+  <!-- Torso in dark suit coat -->
+  <path d="M43 31 Q57 22 76 26 Q83 32 80 42 Q66 50 47 47 Q41 40 43 31 Z"
+        fill="url(#victimCoat)" stroke="#0d0e12" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Shirt collar & tie -->
+  <path d="M69 28 L77 31 L74 38 L65 34 Z" fill="#c7c0b2" stroke="#181a20" stroke-width="1.2"/>
+  <path d="M71 32 L63 36 L65 39 L73 35 Z" fill="#5e1f27"/>
+  <!-- Coat lapel creases -->
+  <path d="M51 35 Q60 33 67 36 M50 41 Q58 41 64 43" fill="none" stroke="#454a57" stroke-width="1.4" opacity="0.65"/>
+
+  <!-- Foreground bent arm -->
+  <path d="M64 38 Q56 47 48 45 L46 39 Q54 40 60 34 Z" fill="#2b2f3a" stroke="#0d0e12" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="46" cy="42" rx="4.2" ry="3.2" fill="#c8ac93" stroke="#0d0e12" stroke-width="1.4"/>
+
+  <!-- Head resting on floor -->
+  <ellipse cx="86" cy="35" rx="10" ry="8.5" fill="#c2a68d" stroke="#0d0e12" stroke-width="2"/>
+  <!-- Greying brown hair -->
+  <path d="M81 27 Q91 24 96 31 Q97 38 92 42 Q89 35 84 32 Q79 30 81 27 Z" fill="#463d37" stroke="#151210" stroke-width="1.5"/>
+  <!-- Subtle facial shadow -->
+  <path d="M80 36 Q84 39 89 37" fill="none" stroke="#8c715b" stroke-width="1.3" stroke-linecap="round"/>
+</svg>"""
+
 SVG_RAILWAY_PAINTING = """
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520">
   <defs>
@@ -1105,6 +1162,7 @@ def get_room_objects() -> dict:
         "acoustic_panel": render_svg(SVG_ACOUSTIC_PANEL, 100, 62),
         "directorate_seal": render_svg(SVG_DIRECTORATE_SEAL, 96, 82),
         "evidence_marker": render_svg(SVG_EVIDENCE_MARKER, 44, 48),
+        "dead_body": render_svg(SVG_DEAD_BODY, 112, 74),
         "painting": render_svg(SVG_RAILWAY_PAINTING, 132, 82),
         "keyhole_door": render_svg(SVG_KEYHOLE_DOOR, 32, 96),
         "keypad_door": render_svg(SVG_KEYPAD_DOOR, 48, 96),
