@@ -527,6 +527,7 @@ ROOMS_DATA = {
         ],
         "floor_decor": [
             {"prop": "rug", "pos": (370, 240)},
+            {"prop": "broken_floorboard", "pos": (588, 394)},
             {"prop": "wastebasket", "pos": (798, 450), "hitbox": (807, 485, 36, 20)},
         ],
         "furniture": [

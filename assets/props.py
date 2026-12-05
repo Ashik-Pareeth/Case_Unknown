@@ -1134,6 +1134,16 @@ SVG_KEYPAD_DOOR = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 96"
 </svg>"""
 
 
+SVG_BROKEN_FLOORBOARD = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 24" width="72" height="24">
+  <rect x="1" y="1" width="70" height="22" fill="#30241c" stroke="#1c140e" stroke-width="1"/>
+  <path d="M4 5 L26 4 M5 18 L25 19" stroke="#493321" stroke-width="1"/>
+  <path d="M32 2 L28 7 L35 10 L30 15 L35 22" fill="none" stroke="#100906" stroke-width="2.5"/>
+  <path d="M34 3 L31 7 L37 10 L32 15 L37 21" fill="none" stroke="#765337" stroke-width="1"/>
+  <path d="M40 4 L67 3 M41 19 L67 18" stroke="#493321" stroke-width="1"/>
+  <path d="M34 2 L39 3 L38 8 L34 10 Z" fill="#120b07"/>
+</svg>"""
+
+
 def get_room_objects() -> dict:
     """Renders and returns all cached Pygame surfaces for the room furniture."""
     return {
@@ -1166,4 +1176,5 @@ def get_room_objects() -> dict:
         "painting": render_svg(SVG_RAILWAY_PAINTING, 132, 82),
         "keyhole_door": render_svg(SVG_KEYHOLE_DOOR, 32, 96),
         "keypad_door": render_svg(SVG_KEYPAD_DOOR, 48, 96),
+        "broken_floorboard": render_svg(SVG_BROKEN_FLOORBOARD, 72, 24),
     }
