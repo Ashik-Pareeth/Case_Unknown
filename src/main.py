@@ -19,7 +19,12 @@ import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import pygame
-from src.audio_manager import play_sound, play_menu_music, stop_menu_music
+from src.audio_manager import (
+    play_crime_scene_music,
+    play_menu_music,
+    play_sound,
+    stop_menu_music,
+)
 from src.settings import (
     SCREEN_WIDTH,
     SCREEN_HEIGHT,
@@ -122,7 +127,7 @@ def main():
     detection_timer = 0.0
     DETECTION_THRESHOLD = 0.09
     game_state = STATE_MENU
-    prev_game_state = None
+    previous_music_context = None
 
     running = True
 
@@ -130,13 +135,25 @@ def main():
         delta_time = clock.tick(FPS) / 1000.0
         delta_time = min(delta_time, 0.05)
 
-        # Update background music on menu state entry/exit
-        if game_state != prev_game_state:
-            if game_state == STATE_MENU:
+        # Switch tracks only when the menu/room music context changes.
+        if game_state == STATE_MENU:
+            music_context = "menu"
+        elif current_room_id == "crime_scene" and game_state not in (
+            STATE_INTRO,
+            STATE_ENDING,
+        ):
+            music_context = "crime_scene"
+        else:
+            music_context = None
+
+        if music_context != previous_music_context:
+            if music_context == "menu":
                 play_menu_music()
-            elif prev_game_state == STATE_MENU:
+            elif music_context == "crime_scene":
+                play_crime_scene_music()
+            else:
                 stop_menu_music()
-            prev_game_state = game_state
+            previous_music_context = music_context
 
         # =============================================================
         # 1. EVENT PROCESSING

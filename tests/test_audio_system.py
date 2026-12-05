@@ -11,9 +11,11 @@ os.environ["SDL_VIDEODRIVER"] = "dummy"
 from src.audio_manager import (
     AudioManager,
     Synthesizer,
+    CRIME_SCENE_MUSIC_PATH,
     get_audio_manager,
     play_sound,
     play_menu_music,
+    play_crime_scene_music,
     stop_menu_music,
     play_footstep,
 )
@@ -138,6 +140,17 @@ class TestAudioSystem(unittest.TestCase):
         stop_menu_music()
         if mgr.enabled:
             self.assertFalse(mgr.is_music_playing)
+
+    def test_crime_scene_music(self):
+        """Verify the first-room soundtrack asset can be played."""
+        mgr = get_audio_manager()
+        self.assertTrue(os.path.isfile(CRIME_SCENE_MUSIC_PATH))
+
+        play_crime_scene_music()
+        if mgr.enabled:
+            self.assertTrue(mgr.is_music_playing)
+
+        stop_menu_music()
 
     def test_wood_bootstep_pool(self):
         """Verify wood bootstep audio pool loading, procedural synthesis, and playback."""

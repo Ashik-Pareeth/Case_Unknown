@@ -27,7 +27,11 @@ AUDIO_ASSETS_DIR = os.path.join(
 # Background menu music track path
 MENU_MUSIC_PATH = os.path.join(
     AUDIO_ASSETS_DIR,
-    "Rain_Against_the_Glass.mp3",
+    "Gravity’s_Slow_Pull.mp3",
+)
+CRIME_SCENE_MUSIC_PATH = os.path.join(
+    AUDIO_ASSETS_DIR,
+    "The_Unlit_Hallway.mp3",
 )
 
 
@@ -393,11 +397,18 @@ class AudioManager:
 
     def play_menu_music(self) -> None:
         """Play the main menu music track in a continuous loop from the beginning."""
-        if not self.enabled or not os.path.isfile(MENU_MUSIC_PATH):
+        self._play_music_track(MENU_MUSIC_PATH)
+
+    def play_crime_scene_music(self) -> None:
+        """Play the Commissioner's Office ambient music in a continuous loop."""
+        self._play_music_track(CRIME_SCENE_MUSIC_PATH)
+
+    def _play_music_track(self, track_path: str) -> None:
+        if not self.enabled or not os.path.isfile(track_path):
             return
 
         try:
-            pygame.mixer.music.load(MENU_MUSIC_PATH)
+            pygame.mixer.music.load(track_path)
             effective_vol = (
                 0.0 if self.muted else max(0.0, min(1.0, self.master_volume * self.music_volume))
             )
@@ -513,6 +524,11 @@ def play_sound(sound_name: str, volume_mult: float = 1.0) -> None:
 def play_menu_music() -> None:
     """Convenience helper to start playing the menu music track from the start."""
     get_audio_manager().play_menu_music()
+
+
+def play_crime_scene_music() -> None:
+    """Convenience helper to start the Commissioner's Office music."""
+    get_audio_manager().play_crime_scene_music()
 
 
 def stop_menu_music() -> None:
