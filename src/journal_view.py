@@ -35,10 +35,12 @@ from src.evidence_manager import (
 TAB_EVIDENCE = 0
 TAB_CONNECTIONS = 1
 TAB_QUESTIONS = 2
+TAB_THEORIES = 3
+TAB_DEDUCTION = 4
 
 
 class JournalView:
-    """Renders the noir detective journal interface with 3 tabs."""
+    """Renders the noir detective journal interface with 5 tabs."""
 
     def __init__(self, evidence_manager: EvidenceManager):
         self.evidence_manager = evidence_manager
@@ -46,11 +48,15 @@ class JournalView:
         self.selected_evidence_index = 0
         self.selected_conn_index = 0
         self.selected_q_index = 0
+        self.selected_theory_index = 0
+        self.selected_deduction_q = 0
+        self.deduction_choices: list[int] = [0, 0, 0]
+        self.deduction_outcome: str | None = None  # "correct" or "wrong" when submitted
 
         # Fonts
         pygame.font.init()
         self.font_header = pygame.font.SysFont("trebuchetms", 20, bold=True)
-        self.font_tab = pygame.font.SysFont("trebuchetms", 13, bold=True)
+        self.font_tab = pygame.font.SysFont("trebuchetms", 12, bold=True)
         self.font_item_title = pygame.font.SysFont("trebuchetms", 14, bold=True)
         self.font_item_sub = pygame.font.SysFont("trebuchetms", 11)
         self.font_body = pygame.font.SysFont("trebuchetms", 13)
@@ -67,7 +73,7 @@ class JournalView:
             play_sound("inspect_close")
             return True  # Signal to close journal
 
-        # Tab switching: 1, 2, 3 or TAB
+        # Tab switching: 1-5 or TAB
         if event.key == pygame.K_1:
             self.current_tab = TAB_EVIDENCE
             play_sound("journal_flip")
@@ -77,8 +83,14 @@ class JournalView:
         elif event.key == pygame.K_3:
             self.current_tab = TAB_QUESTIONS
             play_sound("journal_flip")
+        elif event.key == pygame.K_4:
+            self.current_tab = TAB_THEORIES
+            play_sound("journal_flip")
+        elif event.key == pygame.K_5:
+            self.current_tab = TAB_DEDUCTION
+            play_sound("journal_flip")
         elif event.key == pygame.K_TAB:
-            self.current_tab = (self.current_tab + 1) % 3
+            self.current_tab = (self.current_tab + 1) % 5
             play_sound("journal_flip")
 
         # Arrow key navigation
@@ -96,6 +108,12 @@ class JournalView:
                 qs = self.evidence_manager.get_all_questions()
                 if qs:
                     self.selected_q_index = (self.selected_q_index - 1) % len(qs)
+            elif self.current_tab == TAB_THEORIES:
+                theories = self.evidence_manager.get_theories()
+                if theories:
+                    self.selected_theory_index = (self.selected_theory_index - 1) % len(theories)
+            elif self.current_tab == TAB_DEDUCTION and self.evidence_manager.has_all_required_evidence():
+                self.selected_deduction_q = (self.selected_deduction_q - 1) % len(self.evidence_manager.deduction_questions)
 
         elif event.key in (pygame.K_DOWN, pygame.K_s):
             play_sound("ui_select")
@@ -111,6 +129,40 @@ class JournalView:
                 qs = self.evidence_manager.get_all_questions()
                 if qs:
                     self.selected_q_index = (self.selected_q_index + 1) % len(qs)
+            elif self.current_tab == TAB_THEORIES:
+                theories = self.evidence_manager.get_theories()
+                if theories:
+                    self.selected_theory_index = (self.selected_theory_index + 1) % len(theories)
+            elif self.current_tab == TAB_DEDUCTION and self.evidence_manager.has_all_required_evidence():
+                self.selected_deduction_q = (self.selected_deduction_q + 1) % len(self.evidence_manager.deduction_questions)
+
+        elif event.key in (pygame.K_LEFT, pygame.K_a):
+            if self.current_tab == TAB_DEDUCTION and self.evidence_manager.has_all_required_evidence():
+                play_sound("ui_select")
+                q = self.evidence_manager.deduction_questions[self.selected_deduction_q]
+                self.deduction_choices[self.selected_deduction_q] = (
+                    self.deduction_choices[self.selected_deduction_q] - 1
+                ) % len(q.options)
+
+        elif event.key in (pygame.K_RIGHT, pygame.K_d):
+            if self.current_tab == TAB_DEDUCTION and self.evidence_manager.has_all_required_evidence():
+                play_sound("ui_select")
+                q = self.evidence_manager.deduction_questions[self.selected_deduction_q]
+                self.deduction_choices[self.selected_deduction_q] = (
+                    self.deduction_choices[self.selected_deduction_q] + 1
+                ) % len(q.options)
+
+        elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+            if self.current_tab == TAB_THEORIES:
+                theories = self.evidence_manager.get_theories()
+                if theories:
+                    play_sound("ui_select")
+                    self.evidence_manager.select_theory(theories[self.selected_theory_index].id)
+            elif self.current_tab == TAB_DEDUCTION and self.evidence_manager.has_all_required_evidence():
+                play_sound("ui_select")
+                is_correct = self.evidence_manager.submit_final_deduction(self.deduction_choices)
+                self.deduction_outcome = "correct" if is_correct else "wrong"
+                return True
 
         return False
 
@@ -158,15 +210,19 @@ class JournalView:
         sub_surf = self.font_item_sub.render("PRECINCT 13 ARCHIVES • CLASSIFIED INQUIRY", True, UI_TEXT_MUTED)
         surface.blit(sub_surf, (jx + 32, jy + 46))
 
-        # Top Tabs (§6)
+        # Top Tabs (§6, §9, §10)
         tab_y = jy + 68
-        tab_w = 260
+        tab_w = 152
         tab_h = 34
+        total_ev = len(self.evidence_manager.evidence_db)
+        rec_ev = len(self.evidence_manager.get_recorded_items())
 
         tabs_data = [
-            (TAB_EVIDENCE, f"[1] DISCOVERED EVIDENCE ({len(self.evidence_manager.get_recorded_items())})"),
-            (TAB_CONNECTIONS, f"[2] CLUE CONNECTIONS ({len(self.evidence_manager.get_discovered_connections())})"),
-            (TAB_QUESTIONS, f"[3] ACTIVE LEADS ({sum(1 for q in self.evidence_manager.get_all_questions() if not q.resolved)})"),
+            (TAB_EVIDENCE, f"[1] EVIDENCE ({rec_ev}/{total_ev})"),
+            (TAB_CONNECTIONS, f"[2] CONCLUSIONS ({len(self.evidence_manager.get_discovered_connections())})"),
+            (TAB_QUESTIONS, f"[3] LEADS ({sum(1 for q in self.evidence_manager.get_all_questions() if not q.resolved)})"),
+            (TAB_THEORIES, "[4] THEORIES"),
+            (TAB_DEDUCTION, "[5] DEDUCTION"),
         ]
 
         for i, (tab_id, label) in enumerate(tabs_data):
@@ -180,22 +236,32 @@ class JournalView:
             pygame.draw.rect(surface, border_col, (tx, tab_y, tab_w, tab_h), 1 if not is_active else 2, border_radius=4)
 
             t_text = self.font_tab.render(label, True, text_col)
-            surface.blit(t_text, (tx + (tab_w - t_text.get_width()) // 2, tab_y + 8))
+            surface.blit(t_text, (tx + (tab_w - t_text.get_width()) // 2, tab_y + 9))
 
         # Divider below tabs
         content_y = tab_y + tab_h + 16
         pygame.draw.line(surface, UI_PANEL_BORDER, (jx + 30, content_y - 8), (jx + jw - 30, content_y - 8), 1)
 
         # Tab Content Area
+        content_h = jh - (content_y - jy) - 45
         if self.current_tab == TAB_EVIDENCE:
-            self._render_evidence_tab(surface, jx + 30, content_y, jw - 60, jh - (content_y - jy) - 45)
+            self._render_evidence_tab(surface, jx + 30, content_y, jw - 60, content_h)
         elif self.current_tab == TAB_CONNECTIONS:
-            self._render_connections_tab(surface, jx + 30, content_y, jw - 60, jh - (content_y - jy) - 45)
+            self._render_connections_tab(surface, jx + 30, content_y, jw - 60, content_h)
         elif self.current_tab == TAB_QUESTIONS:
-            self._render_questions_tab(surface, jx + 30, content_y, jw - 60, jh - (content_y - jy) - 45)
+            self._render_questions_tab(surface, jx + 30, content_y, jw - 60, content_h)
+        elif self.current_tab == TAB_THEORIES:
+            self._render_theories_tab(surface, jx + 30, content_y, jw - 60, content_h)
+        elif self.current_tab == TAB_DEDUCTION:
+            self._render_deduction_tab(surface, jx + 30, content_y, jw - 60, content_h)
 
         # Footer hints
-        footer_text = "Press [1/2/3] or [TAB] to switch tabs • [↑/↓] Navigate • [J] or [ESC] Close Journal"
+        if self.current_tab == TAB_THEORIES:
+            footer_text = "Press [1-5] or [TAB] Switch • [↑/↓] Navigate • [ENTER] Focus Theory • [J/ESC] Close"
+        elif self.current_tab == TAB_DEDUCTION:
+            footer_text = "Press [1-5] or [TAB] Switch • [↑/↓] Question • [←/→] Answer • [ENTER] Submit Accusation"
+        else:
+            footer_text = "Press [1-5] or [TAB] to switch tabs • [↑/↓] Navigate • [J] or [ESC] Close Journal"
         footer_s = self.font_footer.render(footer_text, True, UI_TEXT_MUTED)
         surface.blit(footer_s, (jx + 30, jy + jh - 30))
 
@@ -212,37 +278,45 @@ class JournalView:
         detail_w = w - list_w - 20
         detail_x = x + list_w + 20
 
-        # Left Column: Item List
+        # Left Column: Scrollable Item List
         self.selected_evidence_index = max(0, min(self.selected_evidence_index, len(recorded_items) - 1))
+        row_h = 56
+        row_gap = 6
+        step = row_h + row_gap
+        max_visible = max(1, h // step)
+        start_idx = max(0, min(self.selected_evidence_index - max_visible + 1, len(recorded_items) - max_visible))
+        if self.selected_evidence_index < start_idx:
+            start_idx = self.selected_evidence_index
+
         item_y = y
-        for i, item in enumerate(recorded_items):
+        for i in range(start_idx, min(len(recorded_items), start_idx + max_visible)):
+            item = recorded_items[i]
             is_sel = i == self.selected_evidence_index
-            row_h = 60
             row_bg = (38, 42, 52) if is_sel else (24, 27, 34)
             row_border = UI_ACCENT_GOLD if is_sel else (55, 60, 70)
 
             pygame.draw.rect(surface, row_bg, (x, item_y, list_w, row_h), border_radius=4)
             pygame.draw.rect(surface, row_border, (x, item_y, list_w, row_h), 1 if not is_sel else 2, border_radius=4)
 
-            # Left indicator bar
             if is_sel:
                 pygame.draw.rect(surface, UI_ACCENT_GOLD, (x, item_y, 4, row_h), border_top_left_radius=4, border_bottom_left_radius=4)
 
-            # Name
-            name_s = self.font_item_title.render(item.name, True, UI_TEXT_TITLE if is_sel else UI_TEXT_BODY)
-            surface.blit(name_s, (x + 14, item_y + 10))
+            display_name = item.name
+            while self.font_item_title.size(display_name)[0] > list_w - 26 and len(display_name) > 4:
+                display_name = display_name[:-4] + "..."
+            name_s = self.font_item_title.render(display_name, True, UI_TEXT_TITLE if is_sel else UI_TEXT_BODY)
+            surface.blit(name_s, (x + 14, item_y + 8))
 
-            # Location & status
             loc_text = f"Found: {item.room_name}"
             loc_s = self.font_item_sub.render(loc_text, True, UI_TEXT_MUTED)
-            surface.blit(loc_s, (x + 14, item_y + 34))
+            surface.blit(loc_s, (x + 14, item_y + 32))
 
             status_text = "CONNECTED" if item.state == STATE_CONNECTED else "RECORDED"
             status_col = UI_SUCCESS_GREEN if item.state == STATE_CONNECTED else UI_ACCENT_GOLD
             stat_s = self.font_stamp.render(status_text, True, status_col)
-            surface.blit(stat_s, (x + list_w - stat_s.get_width() - 12, item_y + 34))
+            surface.blit(stat_s, (x + list_w - stat_s.get_width() - 12, item_y + 32))
 
-            item_y += row_h + 8
+            item_y += step
 
         # Right Column: Detail Pane
         selected_item = recorded_items[self.selected_evidence_index]
@@ -298,27 +372,33 @@ class JournalView:
 
         cy = y
         for conn in conns:
-            card_h = 100
+            card_h = 112
             pygame.draw.rect(surface, (26, 30, 38), (x, cy, w, card_h), border_radius=6)
             pygame.draw.rect(surface, UI_ACCENT_GOLD, (x, cy, w, card_h), 1, border_radius=6)
             pygame.draw.rect(surface, UI_ACCENT_GOLD, (x, cy, 6, card_h), border_top_left_radius=6, border_bottom_left_radius=6)
 
-            title_s = self.font_item_title.render(f"🔗 {conn.title}", True, UI_TEXT_TITLE)
-            surface.blit(title_s, (x + 20, cy + 14))
+            title_s = self.font_item_title.render(conn.title, True, UI_TEXT_TITLE)
+            surface.blit(title_s, (x + 20, cy + 12))
 
-            # Connected items tags
-            items_str = "Linked Evidence: " + " & ".join(
+            items_str = "Linked Evidence: " + ", ".join(
                 self.evidence_manager.get_evidence(eid).name if self.evidence_manager.get_evidence(eid) else eid
                 for eid in conn.evidence_ids
             )
-            item_s = self.font_item_sub.render(items_str, True, UI_TEXT_MUTED)
-            surface.blit(item_s, (x + 20, cy + 38))
+            item_lines = self._wrap_text(items_str, self.font_item_sub, w - 40)
+            iy = cy + 34
+            for iline in item_lines[:2]:
+                item_s = self.font_item_sub.render(iline, True, UI_TEXT_MUTED)
+                surface.blit(item_s, (x + 20, iy))
+                iy += 14
 
-            # Deduction
-            ded_s = self.font_body.render(f"Deduction: {conn.deduction}", True, UI_SUCCESS_GREEN)
-            surface.blit(ded_s, (x + 20, cy + 62))
+            ded_lines = self._wrap_text(f"Deduction: {conn.deduction}", self.font_body, w - 40)
+            dy = cy + 66
+            for dline in ded_lines[:2]:
+                ded_s = self.font_body.render(dline, True, UI_SUCCESS_GREEN)
+                surface.blit(ded_s, (x + 20, dy))
+                dy += 18
 
-            cy += card_h + 16
+            cy += card_h + 12
 
     def _render_questions_tab(self, surface: pygame.Surface, x: int, y: int, w: int, h: int):
         """Renders active investigative leads (§6)."""
@@ -348,3 +428,97 @@ class JournalView:
             surface.blit(lead_s, (x + 20, qy + 44))
 
             qy += card_h + 12
+
+    def _render_theories_tab(self, surface: pygame.Surface, x: int, y: int, w: int, h: int):
+        """Renders the 3 competing theories and lets the player select a focus (§9)."""
+        theories = self.evidence_manager.get_theories()
+        self.selected_theory_index = max(0, min(self.selected_theory_index, len(theories) - 1))
+
+        ty = y
+        for i, theory in enumerate(theories):
+            is_cursor = i == self.selected_theory_index
+            is_focus = theory.id == self.evidence_manager.selected_theory_id
+            card_h = 112
+            bg_col = (34, 38, 48) if is_cursor else (22, 25, 32)
+            border_col = UI_ACCENT_GOLD if (is_cursor or is_focus) else (65, 70, 82)
+
+            pygame.draw.rect(surface, bg_col, (x, ty, w, card_h), border_radius=6)
+            pygame.draw.rect(surface, border_col, (x, ty, w, card_h), 2 if is_cursor else 1, border_radius=6)
+            if is_focus:
+                pygame.draw.rect(surface, UI_ACCENT_GOLD, (x, ty, 6, card_h), border_top_left_radius=6, border_bottom_left_radius=6)
+
+            title_s = self.font_item_title.render(theory.title, True, UI_TEXT_TITLE if is_cursor else UI_TEXT_BODY)
+            surface.blit(title_s, (x + 18, ty + 12))
+
+            if is_focus:
+                focus_s = self.font_stamp.render("[CURRENT FOCUS]", True, UI_ACCENT_GOLD)
+                surface.blit(focus_s, (x + w - focus_s.get_width() - 18, ty + 12))
+
+            status_col = UI_SUCCESS_GREEN if "Support" in theory.status else (
+                UI_HIGHLIGHT_RED if theory.status in ("Weakening", "Contradicted") else UI_ACCENT_GOLD
+            )
+            stat_s = self.font_stamp.render(f"STATUS: {theory.status.upper()}", True, status_col)
+            surface.blit(stat_s, (x + 18, ty + 36))
+
+            sum_lines = self._wrap_text(theory.summary, self.font_body, w - 36)
+            sy = ty + 56
+            for sline in sum_lines[:2]:
+                ss = self.font_body.render(sline, True, UI_TEXT_BODY)
+                surface.blit(ss, (x + 18, sy))
+                sy += 17
+
+            note_s = self.font_item_sub.render(f"Assessment: {theory.note}", True, UI_TEXT_MUTED)
+            surface.blit(note_s, (x + 18, ty + 90))
+
+            ty += card_h + 14
+
+    def _render_deduction_tab(self, surface: pygame.Surface, x: int, y: int, w: int, h: int):
+        """Renders the 3-question Final Deduction once all 10 evidence items are collected (§10)."""
+        if not self.evidence_manager.has_all_required_evidence():
+            recorded = len(self.evidence_manager.get_recorded_items())
+            total = len(self.evidence_manager.evidence_db)
+            lock_title = self.font_header.render("FINAL DEDUCTION LOCKED", True, UI_ACCENT_GOLD)
+            surface.blit(lock_title, (x + 20, y + 36))
+            msg = self.font_body.render(
+                f"Collected {recorded} of {total} primary evidence items. Examine all records across the precinct before making a final accusation.",
+                True,
+                UI_TEXT_BODY,
+            )
+            surface.blit(msg, (x + 20, y + 76))
+            return
+
+        intro_s = self.font_body.render(
+            "All primary evidence has been recovered. Answer the three questions below and press [ENTER] to submit your final accusation.",
+            True,
+            UI_TEXT_TITLE,
+        )
+        surface.blit(intro_s, (x, y))
+
+        qy = y + 32
+        questions = self.evidence_manager.deduction_questions
+        self.selected_deduction_q = max(0, min(self.selected_deduction_q, len(questions) - 1))
+
+        for i, dq in enumerate(questions):
+            is_sel = i == self.selected_deduction_q
+            card_h = 98
+            bg_col = (34, 38, 48) if is_sel else (22, 25, 32)
+            border_col = UI_ACCENT_GOLD if is_sel else (65, 70, 82)
+
+            pygame.draw.rect(surface, bg_col, (x, qy, w, card_h), border_radius=6)
+            pygame.draw.rect(surface, border_col, (x, qy, w, card_h), 2 if is_sel else 1, border_radius=6)
+
+            q_title = self.font_item_title.render(dq.prompt, True, UI_TEXT_TITLE if is_sel else UI_TEXT_BODY)
+            surface.blit(q_title, (x + 16, qy + 12))
+
+            chosen_idx = self.deduction_choices[i]
+            opt_text = f"<  {dq.options[chosen_idx]}  >"
+            opt_s = self.font_body.render(opt_text, True, UI_ACCENT_GOLD if is_sel else UI_SUCCESS_GREEN)
+            surface.blit(opt_s, (x + 24, qy + 44))
+
+            hint_s = self.font_item_sub.render("Use [←/→] to change answer", True, UI_TEXT_MUTED)
+            surface.blit(hint_s, (x + 24, qy + 72))
+
+            qy += card_h + 12
+
+        submit_s = self.font_tab.render("[ PRESS ENTER TO SUBMIT FINAL ACCUSATION ]", True, UI_ACCENT_GOLD)
+        surface.blit(submit_s, (x + (w - submit_s.get_width()) // 2, qy + 8))

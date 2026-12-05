@@ -536,9 +536,18 @@ ROOMS_DATA = {
                 "pos": (286, 348),
                 "hitbox": (298, 368, 88, 40),
                 "id": "commissioner_body",
-                "name": "Commissioner's Body",
-                "description": "Your friend, the Police Commissioner, lies motionless beside his desk. There is no pulse — the murder happened only minutes ago.",
-                "obj_type": "examinable",
+                "name": "Commissioner's Body & Scene",
+                "description": "Your friend, the Police Commissioner, lies motionless beside his desk. You carefully record the state of the room.",
+                "obj_type": "evidence",
+                "evidence_id": "crime_scene_observations",
+                "full_text": (
+                    "DETECTIVE'S SCENE OBSERVATIONS (11:47 PM):\n"
+                    "- No obvious signs of forced entry on the door or courtyard window.\n"
+                    "- Two drinking glasses were left on the side of the desk.\n"
+                    "- Furniture near the desk is disturbed from a brief struggle.\n"
+                    "- A document on the blotter has been torn, leaving only part of its contents.\n"
+                    "Assessment: The Commissioner was meeting someone he allowed into the office."
+                ),
             },
             {
                 "prop": "crime_desk",
@@ -552,10 +561,10 @@ ROOMS_DATA = {
                 "image": "assets/assets/Commissioner’s Handwritten Notes.png",
                 "full_text": (
                     "COMMISSIONER'S PRIVATE NOTES:\n"
-                    "Several active criminal investigations have been quietly stalled or buried.\n"
-                    "Case files are being altered to shield an outside criminal operation.\n"
-                    "I cannot trust the chain of command — I need to secure the proof before\n"
-                    "anyone inside the department realizes how much I know."
+                    "Three felony investigations closed prematurely this quarter. Each file is missing\n"
+                    "key physical exhibits, and the transfer slips share identical review codes.\n"
+                    "Handwritten margin entry:\n"
+                    "'Same authorization chain. Different cases. This is not an administrative mistake.'"
                 ),
             },
             {
@@ -573,8 +582,15 @@ ROOMS_DATA = {
                 "hitbox": (102, 185, 80, 48),
                 "id": "commissioner_bookshelf",
                 "name": "Office Bookshelf",
-                "description": "Precinct regulations, criminal statutes, and framed department commendations.",
-                "obj_type": "examinable",
+                "description": "Tucked behind the precinct regulations is the Commissioner's personal appointment diary.",
+                "obj_type": "evidence",
+                "evidence_id": "commissioner_appointment_record",
+                "full_text": (
+                    "PERSONAL APPOINTMENT DIARY — TONIGHT:\n"
+                    "22:24 — Private meeting: Deputy Commissioner Adrian Voss (Office).\n"
+                    "Handwritten reminder beneath the entry:\n"
+                    "'Ask Voss about the original transfer sheets. Do not accept another copy.'"
+                ),
             },
             {
                 "prop": "filing_cabinet",
@@ -582,15 +598,15 @@ ROOMS_DATA = {
                 "hitbox": (784, 170, 56, 42),
                 "id": "commissioner_cabinet",
                 "name": "Office Filing Cabinet",
-                "description": "One drawer has been pried open. Inside is an internal audit flagging evidence removed from official records.",
+                "description": "One drawer has been pried open. Inside is an internal register flagging evidence removed from official custody.",
                 "obj_type": "evidence",
                 "evidence_id": "missing_evidence_register",
                 "image": "assets/assets/Evidence Register (Missing File).png",
                 "full_text": (
-                    "EVIDENCE CUSTODY AUDIT:\n"
-                    "Four felony case folders show missing exhibits and unsigned release slips.\n"
-                    "All removals were routed through the Precinct Records Room after hours.\n"
-                    "Note in the Commissioner's margin: 'Check the Records Room ledgers tonight.'"
+                    "PRECINCT 13 — INTERNAL EVIDENCE REGISTER:\n"
+                    "Case #412, #439, #458, #471: Primary exhibits logged as 'Transferred for Review'.\n"
+                    "Corresponding chain-of-custody receipts are incomplete or unsigned.\n"
+                    "Several removals reference transfer approvals issued by senior administration."
                 ),
             },
             {
@@ -688,15 +704,16 @@ ROOMS_DATA = {
                 "hitbox": (204, 165, 56, 42),
                 "id": "ledger_cabinet",
                 "name": "Case Reports Cabinet",
-                "description": "Official investigation reports have been rewritten and signed off by the night-shift Records Officer.",
+                "description": "Several unrelated case reports contain amended entries removing key physical exhibits.",
                 "obj_type": "evidence",
                 "evidence_id": "altered_police_reports",
                 "image": "assets/assets/Marked-Up Police Reports.png",
                 "full_text": (
-                    "PRECINCT RECORDS LOG — ALTERED FILES:\n"
-                    "Three investigation reports have been rewritten to drop key suspect links.\n"
-                    "Transfer initials on the correction slips belong to the night-shift Records Officer.\n"
-                    "A scribbled note tucked inside reads: 'Done per Deputy Commissioner's order.'"
+                    "PRECINCT 13 CASE REPORTS — AMENDED COPIES:\n"
+                    "Original and amended entries show key physical exhibits were struck from the record.\n"
+                    "All three unrelated cases share the same internal authorization reference (#AD-19).\n"
+                    "A handwritten note clipped to the margin reads:\n"
+                    "'Revised as per administrative instruction.'"
                 ),
             },
             {
@@ -705,8 +722,16 @@ ROOMS_DATA = {
                 "hitbox": (588, 305, 164, 65),
                 "id": "clerk_table",
                 "name": "Records Inspection Table",
-                "description": "A clerk's desk with correction fluid, stamp pads, and shredded evidence release slips.",
-                "obj_type": "examinable",
+                "description": "A binder on the desk logs after-hours file movements and precinct keycard access records.",
+                "obj_type": "evidence",
+                "evidence_id": "records_movement_log",
+                "full_text": (
+                    "RESTRICTED FILE MOVEMENT & ACCESS LOG:\n"
+                    "- Case bundles #412, #439, #458 repeatedly moved between 23:00 and 02:00.\n"
+                    "- Transfers authorized using senior-level administrative credentials.\n"
+                    "- Keycard #002 (A. Voss): Entered Commissioner's Office 22:24 | Exited 22:46.\n"
+                    "Note: Official precinct sign-out sheet lists Voss departing the building at 20:15."
+                ),
             },
             {
                 "prop": "bookshelf",
@@ -787,10 +812,13 @@ ROOMS_DATA = {
                 "evidence_id": "corrupt_officers_recording",
                 "image": "assets/assets/Reel-to-Reel Recorder.png",
                 "full_text": (
-                    "AUDIO TRANSCRIPT [RECORDED EVIDENCE]:\n"
-                    "OFFICER 1: 'The Commissioner knows about the altered files. He's taking it public.'\n"
-                    "OFFICER 2: 'Voss already handled him in his office. Just find the remaining copies.'\n"
-                    "OFFICER 1: 'Check every room. If those documents leave this precinct, we're all finished.'"
+                    "AUDIO TRANSCRIPT [REEL #13-B — 22:53]:\n"
+                    "OFFICER 1: 'Did you find the original register?'\n"
+                    "OFFICER 2: 'No. He kept copies somewhere.'\n"
+                    "OFFICER 1: 'The Deputy said we need everything before morning.'\n"
+                    "OFFICER 2: 'What about the Commissioner?'\n"
+                    "OFFICER 1: 'He's not going to be a problem anymore.'\n"
+                    "OFFICER 2: 'You said that before.'"
                 ),
             },
             {
@@ -867,16 +895,16 @@ ROOMS_DATA = {
                 "hitbox": (398, 280, 164, 65),
                 "id": "voss_desk",
                 "name": "Deputy Commissioner Voss's Desk",
-                "description": "Heavy mahogany desk. Pinned beneath the blotter is a signed authorization linking Adrian Voss to the cover-up.",
+                "description": "Heavy mahogany desk. Pinned beneath the blotter is a formal directive signed by Adrian Voss.",
                 "obj_type": "evidence",
                 "evidence_id": "voss_authorization_doc",
                 "image": "assets/assets/Sealed Authorization Document.png",
                 "full_text": (
-                    "INTERNAL AUTHORIZATION — DEPUTY COMMISSIONER:\n"
-                    "Issued by: Adrian Voss, Deputy Commissioner.\n"
-                    "Directive: Suppress all case exhibits linked to the dockside operation and\n"
-                    "reassign the investigating detectives immediately.\n"
-                    "Handwritten postscript: 'Ensure the Commissioner's private notes are recovered tonight.'"
+                    "ADMINISTRATIVE DIRECTIVE #AD-19 — INTERNAL REVIEW:\n"
+                    "Authorized by: Adrian Voss, Deputy Commissioner.\n"
+                    "Subject: Consolidation and transfer of exhibits from Cases #412, #439, #458, #471.\n"
+                    "All listed physical exhibits are to be held under Restricted Administrative Custody\n"
+                    "pending departmental audit. Standard precinct disclosure is suspended."
                 ),
             },
             {
@@ -894,8 +922,16 @@ ROOMS_DATA = {
                 "hitbox": (764, 160, 72, 45),
                 "id": "voss_safe",
                 "name": "Voss's Office Safe",
-                "description": "Reinforced steel safe standing slightly ajar — cleared out except for shredded criminal-case receipts.",
-                "obj_type": "examinable",
+                "description": "Reinforced steel safe standing ajar. Inside lies a cleared inventory sheet listing removed transfer records.",
+                "obj_type": "evidence",
+                "evidence_id": "cleared_safe_inventory",
+                "full_text": (
+                    "SAFE INVENTORY LOG — RESTRICTED OFFICE:\n"
+                    "Contents: Original Transfer Receipts (#412-#471), Administrative Correspondence.\n"
+                    "Status: Items marked 'REMOVED' — dated tonight.\n"
+                    "Handwritten note at bottom of sheet:\n"
+                    "'Original records to be destroyed after review.'"
+                ),
             },
             {
                 "prop": "sofa",
@@ -903,8 +939,17 @@ ROOMS_DATA = {
                 "hitbox": (118, 435, 154, 50),
                 "id": "executive_sofa",
                 "name": "Office Leather Settee",
-                "description": "Black leather sofa inside the Deputy Commissioner's private office.",
-                "obj_type": "environmental",
+                "description": "A leather portfolio on the settee holds retained correspondence between the Commissioner and Voss.",
+                "obj_type": "evidence",
+                "evidence_id": "private_correspondence",
+                "full_text": (
+                    "RETAINED CORRESPONDENCE:\n"
+                    "FROM COMMISSIONER: 'Original transfer sheets do not match the official register.\n"
+                    "Explain why these exhibits were removed.'\n"
+                    "REPLY (A. VOSS): 'These matters fall under my administrative authority. Further inquiries\n"
+                    "should be directed through the proper departmental channels. I expect this matter to remain internal.'\n"
+                    "COMMISSIONER HANDWRITTEN NOTE: 'He knows I have the originals.'"
+                ),
             },
         ],
         "interactables": [],

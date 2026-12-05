@@ -67,6 +67,23 @@ class EvidenceConnection:
 
 
 @dataclass
+class CaseTheory:
+    id: str
+    title: str
+    summary: str
+    status: str = "Plausible"
+    note: str = "Initial hypothesis based on the crime scene."
+
+
+@dataclass
+class DeductionQuestion:
+    id: str
+    prompt: str
+    options: list[str]
+    correct_index: int
+
+
+@dataclass
 class JournalToast:
     title: str
     subtitle: str
@@ -82,6 +99,12 @@ class EvidenceManager:
         self.evidence_db: dict[str, EvidenceItem] = {}
         self.questions: list[InvestigationQuestion] = []
         self.connections: list[EvidenceConnection] = []
+        self.theories: list[CaseTheory] = []
+        self.selected_theory_id: str | None = None
+        self.deduction_questions: list[DeductionQuestion] = []
+        self.deduction_answers: list[int | None] = [None, None, None]
+        self.deduction_submitted: bool = False
+        self.deduction_correct: bool = False
         self.unlocked_gates: set[str] = set()
         self.found_keys: set[str] = set()
 
@@ -97,21 +120,21 @@ class EvidenceManager:
         self._init_level1_narrative()
 
     def _init_level1_narrative(self):
-        """Initializes default Level 1 investigative items and questions."""
-        # Level 1 — Room 1 (Commissioner's Office)
+        """Initializes all 10 primary evidence items, leads, connections, theories, and final deduction."""
+        # Room 1 — Commissioner's Office (4 items)
         self.register_evidence(
             EvidenceItem(
                 id="commissioner_notes",
                 name="Commissioner's Investigation Notes",
                 room_id="crime_scene",
                 room_name="Commissioner's Office",
-                short_desc="Handwritten notes detailing suspected corruption inside the precinct.",
+                short_desc="Handwritten notes tracking closed cases with missing exhibits and repeated transfer irregularities.",
                 full_text=(
                     "COMMISSIONER'S PRIVATE NOTES:\n"
-                    "Several active criminal investigations have been quietly stalled or buried.\n"
-                    "Case files are being altered to shield an outside criminal operation.\n"
-                    "I cannot trust the chain of command — I need to secure the proof before\n"
-                    "anyone inside the department realizes how much I know."
+                    "Three felony investigations closed prematurely this quarter. Each file is missing\n"
+                    "key physical exhibits, and the transfer slips share identical review codes.\n"
+                    "Handwritten margin entry:\n"
+                    "'Same authorization chain. Different cases. This is not an administrative mistake.'"
                 ),
                 importance="primary",
             )
@@ -123,113 +146,294 @@ class EvidenceManager:
                 name="Missing Evidence Register",
                 room_id="crime_scene",
                 room_name="Commissioner's Office",
-                short_desc="Internal audit log flagging multiple physical evidence items removed from custody.",
+                short_desc="Internal custody register listing exhibits removed under incomplete or unsigned transfer slips.",
                 full_text=(
-                    "EVIDENCE CUSTODY AUDIT:\n"
-                    "Four felony case folders show missing exhibits and unsigned release slips.\n"
-                    "All removals were routed through the Precinct Records Room after hours.\n"
-                    "Note in the Commissioner's margin: 'Check the Records Room ledgers tonight.'"
+                    "PRECINCT 13 — INTERNAL EVIDENCE REGISTER:\n"
+                    "Case #412, #439, #458, #471: Primary exhibits logged as 'Transferred for Review'.\n"
+                    "Corresponding chain-of-custody receipts are incomplete or unsigned.\n"
+                    "Several removals reference transfer approvals issued by senior administration."
                 ),
                 importance="primary",
             )
         )
 
-        # Level 1 — Room 2 (Records Room)
+        self.register_evidence(
+            EvidenceItem(
+                id="commissioner_appointment_record",
+                name="Commissioner's Personal Appointment Record",
+                room_id="crime_scene",
+                room_name="Commissioner's Office",
+                short_desc="Personal diary recording a private late-night meeting with Deputy Commissioner Adrian Voss.",
+                full_text=(
+                    "PERSONAL APPOINTMENT DIARY — TONIGHT:\n"
+                    "22:24 — Private meeting: Deputy Commissioner Adrian Voss (Office).\n"
+                    "Handwritten reminder beneath the entry:\n"
+                    "'Ask Voss about the original transfer sheets. Do not accept another copy.'"
+                ),
+                importance="primary",
+            )
+        )
+
+        self.register_evidence(
+            EvidenceItem(
+                id="crime_scene_observations",
+                name="Crime-scene Observations",
+                room_id="crime_scene",
+                room_name="Commissioner's Office",
+                short_desc="Detective's inspection of the office: no forced entry, two drinking glasses, disturbed desk.",
+                full_text=(
+                    "DETECTIVE'S SCENE OBSERVATIONS (11:47 PM):\n"
+                    "- No obvious signs of forced entry on the door or courtyard window.\n"
+                    "- Two drinking glasses were left on the side of the desk.\n"
+                    "- Furniture near the desk is disturbed from a brief struggle.\n"
+                    "- A document on the blotter has been torn, leaving only part of its contents.\n"
+                    "Assessment: The Commissioner was meeting someone he allowed into the office."
+                ),
+                importance="primary",
+            )
+        )
+
+        # Room 2 — Records Room (2 items)
         self.register_evidence(
             EvidenceItem(
                 id="altered_police_reports",
                 name="Altered Police Reports",
                 room_id="records_room",
                 room_name="Records Room",
-                short_desc="Official case reports with witness names and charges altered by the Records Officer.",
+                short_desc="Case reports from unrelated investigations with amended entries removing key exhibits.",
                 full_text=(
-                    "PRECINCT RECORDS LOG — ALTERED FILES:\n"
-                    "Three investigation reports have been rewritten to drop key suspect links.\n"
-                    "Transfer initials on the correction slips belong to the night-shift Records Officer.\n"
-                    "A scribbled note tucked inside reads: 'Done per Deputy Commissioner's order.'"
+                    "PRECINCT 13 CASE REPORTS — AMENDED COPIES:\n"
+                    "Original and amended entries show key physical exhibits were struck from the record.\n"
+                    "All three unrelated cases share the same internal authorization reference (#AD-19).\n"
+                    "A handwritten note clipped to the margin reads:\n"
+                    "'Revised as per administrative instruction.'"
                 ),
                 importance="primary",
             )
         )
 
-        # Level 1 — Room 3 (Recording Room)
+        self.register_evidence(
+            EvidenceItem(
+                id="records_movement_log",
+                name="Records Movement and Access Log",
+                room_id="records_room",
+                room_name="Records Room",
+                short_desc="After-hours file transfer log and keycard access record contradicting Voss's departure log.",
+                full_text=(
+                    "RESTRICTED FILE MOVEMENT & ACCESS LOG:\n"
+                    "- Case bundles #412, #439, #458 repeatedly moved between 23:00 and 02:00.\n"
+                    "- Transfers authorized using senior-level administrative credentials.\n"
+                    "- Keycard #002 (A. Voss): Entered Commissioner's Office 22:24 | Exited 22:46.\n"
+                    "Note: Official precinct sign-out sheet lists Voss departing the building at 20:15."
+                ),
+                importance="primary",
+            )
+        )
+
+        # Room 3 — Recording Room (1 item)
         self.register_evidence(
             EvidenceItem(
                 id="corrupt_officers_recording",
                 name="Corrupt Officers' Recording",
                 room_id="recording_room",
                 room_name="Recording Room",
-                short_desc="Recorded conversation between corrupt officers implicating Adrian Voss.",
+                short_desc="Recorded exchange between two officers searching the precinct for the Commissioner's copies.",
                 full_text=(
-                    "AUDIO TRANSCRIPT [RECORDED EVIDENCE]:\n"
-                    "OFFICER 1: 'The Commissioner knows about the altered files. He's taking it public.'\n"
-                    "OFFICER 2: 'Voss already handled him in his office. Just find the remaining copies.'\n"
-                    "OFFICER 1: 'Check every room. If those documents leave this precinct, we're all finished.'"
+                    "AUDIO TRANSCRIPT [REEL #13-B — 22:53]:\n"
+                    "OFFICER 1: 'Did you find the original register?'\n"
+                    "OFFICER 2: 'No. He kept copies somewhere.'\n"
+                    "OFFICER 1: 'The Deputy said we need everything before morning.'\n"
+                    "OFFICER 2: 'What about the Commissioner?'\n"
+                    "OFFICER 1: 'He's not going to be a problem anymore.'\n"
+                    "OFFICER 2: 'You said that before.'"
                 ),
                 importance="primary",
             )
         )
 
-        # Level 1 — Room 4 (Restricted Office)
+        # Room 4 — Restricted Office (3 items)
         self.register_evidence(
             EvidenceItem(
                 id="voss_authorization_doc",
                 name="Voss's Authorization Document",
                 room_id="restricted_office",
                 room_name="Restricted Office",
-                short_desc="Signed directive from Deputy Commissioner Adrian Voss ordering the evidence cover-up.",
+                short_desc="Formal administrative directive signed by Adrian Voss authorizing exhibit transfers.",
                 full_text=(
-                    "INTERNAL AUTHORIZATION — DEPUTY COMMISSIONER:\n"
-                    "Issued by: Adrian Voss, Deputy Commissioner.\n"
-                    "Directive: Suppress all case exhibits linked to the dockside operation and\n"
-                    "reassign the investigating detectives immediately.\n"
-                    "Handwritten postscript: 'Ensure the Commissioner's private notes are recovered tonight.'"
+                    "ADMINISTRATIVE DIRECTIVE #AD-19 — INTERNAL REVIEW:\n"
+                    "Authorized by: Adrian Voss, Deputy Commissioner.\n"
+                    "Subject: Consolidation and transfer of exhibits from Cases #412, #439, #458, #471.\n"
+                    "All listed physical exhibits are to be held under Restricted Administrative Custody\n"
+                    "pending departmental audit. Standard precinct disclosure is suspended."
                 ),
                 importance="primary",
             )
         )
 
-        # Questions (§6)
+        self.register_evidence(
+            EvidenceItem(
+                id="cleared_safe_inventory",
+                name="Cleared Safe Inventory",
+                room_id="restricted_office",
+                room_name="Restricted Office",
+                short_desc="Inventory sheet listing original transfer records removed from Voss's safe tonight.",
+                full_text=(
+                    "SAFE INVENTORY LOG — RESTRICTED OFFICE:\n"
+                    "Contents: Original Transfer Receipts (#412-#471), Administrative Correspondence.\n"
+                    "Status: Items marked 'REMOVED' — dated tonight.\n"
+                    "Handwritten note at bottom of sheet:\n"
+                    "'Original records to be destroyed after review.'"
+                ),
+                importance="primary",
+            )
+        )
+
+        self.register_evidence(
+            EvidenceItem(
+                id="private_correspondence",
+                name="Private Correspondence",
+                room_id="restricted_office",
+                room_name="Restricted Office",
+                short_desc="Retained correspondence between the Commissioner and Voss over mismatched transfer records.",
+                full_text=(
+                    "RETAINED CORRESPONDENCE:\n"
+                    "FROM COMMISSIONER: 'Original transfer sheets do not match the official register.\n"
+                    "Explain why these exhibits were removed.'\n"
+                    "REPLY (A. VOSS): 'These matters fall under my administrative authority. Further inquiries\n"
+                    "should be directed through the proper departmental channels. I expect this matter to remain internal.'\n"
+                    "COMMISSIONER HANDWRITTEN NOTE: 'He knows I have the originals.'"
+                ),
+                importance="primary",
+            )
+        )
+
+        # Active Leads / Questions
         self.questions = [
             InvestigationQuestion(
                 id="q_corruption_inquiry",
-                question="Why was the Commissioner investigating his own department?",
-                lead="Examine the Commissioner's desk and filing cabinet in his office.",
+                question="What was the Commissioner investigating before his death?",
+                lead="Examine the Commissioner's Office for his private notes, register, and scene clues.",
                 required_evidence=["commissioner_notes", "missing_evidence_register"],
             ),
             InvestigationQuestion(
                 id="q_altered_evidence",
-                question="Who was responsible for removing and altering police evidence?",
-                lead="Check the custody logs and altered files in the Records Room.",
-                required_evidence=["missing_evidence_register", "altered_police_reports"],
+                question="Who authorized the removal and alteration of police evidence?",
+                lead="Check the Records Room ledgers, access logs, and Restricted Office directives.",
+                required_evidence=["altered_police_reports", "records_movement_log", "voss_authorization_doc"],
             ),
             InvestigationQuestion(
-                id="q_voss_murder",
-                question="What connects Adrian Voss to the Commissioner's murder?",
-                lead="Search the Recording Room and Voss's Restricted Office.",
-                required_evidence=["corrupt_officers_recording", "voss_authorization_doc"],
+                id="q_final_meeting",
+                question="What happened during the Commissioner's final meeting?",
+                lead="Cross-reference the appointment diary, scene observations, access log, and recordings.",
+                required_evidence=[
+                    "commissioner_appointment_record",
+                    "crime_scene_observations",
+                    "records_movement_log",
+                    "corrupt_officers_recording",
+                    "private_correspondence",
+                ],
+            ),
+            InvestigationQuestion(
+                id="q_coverup_trail",
+                question="What happened to the original transfer records?",
+                lead="Inspect Voss's safe and office records in the Restricted Office.",
+                required_evidence=["cleared_safe_inventory", "voss_authorization_doc"],
             ),
         ]
 
-        # Connections (§6)
+        # Three Conclusions / Clue Connections (§8)
         self.connections = [
             EvidenceConnection(
-                id="conn_records_manipulation",
-                title="Deliberate Records Manipulation",
-                evidence_ids=["missing_evidence_register", "altered_police_reports"],
-                deduction="The missing evidence register and altered reports prove the Records Officer helped cover up the corruption.",
+                id="conn_investigation_corruption",
+                title="Conclusion 1: Investigating Corruption",
+                evidence_ids=["commissioner_notes", "missing_evidence_register", "altered_police_reports"],
+                deduction=(
+                    "The Commissioner uncovered a deliberate pattern of evidence removal and altered "
+                    "police reports inside his own department."
+                ),
             ),
             EvidenceConnection(
-                id="conn_voss_involvement",
-                title="Deputy Commissioner's Involvement",
-                evidence_ids=["corrupt_officers_recording", "voss_authorization_doc"],
-                deduction="The officers' recording and Voss's signed authorization directly link Deputy Commissioner Adrian Voss to the cover-up.",
+                id="conn_voss_operation",
+                title="Conclusion 2: Voss Controlled the Operation",
+                evidence_ids=[
+                    "records_movement_log",
+                    "corrupt_officers_recording",
+                    "voss_authorization_doc",
+                    "cleared_safe_inventory",
+                ],
+                deduction=(
+                    "Adrian Voss held direct administrative authority over the transfers, cleared his safe "
+                    "of the original records, and directed officers to recover remaining copies."
+                ),
             ),
             EvidenceConnection(
-                id="conn_motive_for_murder",
-                title="Motive for the Murder",
-                evidence_ids=["commissioner_notes", "corrupt_officers_recording"],
-                deduction="The Commissioner's notes and the recording confirm Adrian Voss killed him to stop the corruption from being exposed.",
+                id="conn_voss_murder",
+                title="Conclusion 3: Voss Murdered the Commissioner",
+                evidence_ids=[
+                    "commissioner_appointment_record",
+                    "crime_scene_observations",
+                    "records_movement_log",
+                    "private_correspondence",
+                    "corrupt_officers_recording",
+                ],
+                deduction=(
+                    "Voss met the Commissioner privately at 10:24 PM, falsified his departure log, had motive "
+                    "to stop exposure of the originals, and sent officers to clean up afterward."
+                ),
+            ),
+        ]
+
+        # Competing Theories (§9)
+        self.theories = [
+            CaseTheory(
+                id="theory_a",
+                title="Theory A — Departmental Cover-up",
+                summary="Someone inside the department murdered the Commissioner to prevent him from exposing corruption.",
+            ),
+            CaseTheory(
+                id="theory_b",
+                title="Theory B — Personal Conflict",
+                summary="The Commissioner had a private disagreement with someone, and the murder was unrelated to missing evidence.",
+            ),
+            CaseTheory(
+                id="theory_c",
+                title="Theory C — Outside Operation",
+                summary="Someone connected to the criminal operation discovered the Commissioner's investigation and intervened.",
+            ),
+        ]
+        self._update_theory_statuses()
+
+        # Final Deduction (§10)
+        self.deduction_questions = [
+            DeductionQuestion(
+                id="dq_controller",
+                prompt="1. Who controlled the evidence-diversion operation?",
+                options=[
+                    "A night-shift Records Officer acting alone",
+                    "Deputy Commissioner Adrian Voss",
+                    "An outside criminal enforcer",
+                ],
+                correct_index=1,
+            ),
+            DeductionQuestion(
+                id="dq_motive",
+                prompt="2. Why was the Commissioner murdered?",
+                options=[
+                    "To prevent him from exposing the evidence-diversion operation",
+                    "Because of an unrelated personal financial dispute",
+                    "During a random break-in for precinct cash",
+                ],
+                correct_index=0,
+            ),
+            DeductionQuestion(
+                id="dq_opportunity",
+                prompt="3. Who had the opportunity to murder him?",
+                options=[
+                    "An intruder who forced entry through the window",
+                    "The Records Officer during the morning shift",
+                    "Adrian Voss, during their private 10:24 PM meeting",
+                ],
+                correct_index=2,
             ),
         ]
 
@@ -289,8 +493,76 @@ class EvidenceManager:
                 if all(self.is_recorded(e_id) for e_id in q.required_evidence):
                     q.resolved = True
 
+        self._update_theory_statuses()
+
         # Passage access is earned by finding keys and solving door mechanisms,
         # rather than by recording evidence.
+
+    def _update_theory_statuses(self):
+        """Updates competing theory plausibility as evidence accumulates."""
+        has_notes = self.is_recorded("commissioner_notes")
+        has_register = self.is_recorded("missing_evidence_register")
+        has_altered = self.is_recorded("altered_police_reports")
+        has_access_log = self.is_recorded("records_movement_log")
+        has_recording = self.is_recorded("corrupt_officers_recording")
+        has_auth = self.is_recorded("voss_authorization_doc")
+        has_correspondence = self.is_recorded("private_correspondence")
+
+        admin_count = sum([has_notes, has_register, has_altered, has_access_log])
+
+        for theory in self.theories:
+            if theory.id == "theory_a":
+                if has_auth and has_access_log and (has_recording or has_correspondence):
+                    theory.status = "Strongly Supported"
+                    theory.note = "Internal authorizations, access logs, and recordings point directly to a departmental cover-up."
+                elif admin_count >= 2 or has_recording:
+                    theory.status = "Gaining Support"
+                    theory.note = "Multiple records show coordinated evidence tampering from inside the precinct."
+                else:
+                    theory.status = "Plausible"
+                    theory.note = "Initial hypothesis based on the crime scene."
+            elif theory.id == "theory_b":
+                if has_altered or has_auth or has_correspondence:
+                    theory.status = "Contradicted"
+                    theory.note = "Administrative records and correspondence show the conflict was over missing case exhibits."
+                elif has_notes or has_register:
+                    theory.status = "Weakening"
+                    theory.note = "The Commissioner's notes indicate an official investigation rather than a private dispute."
+                else:
+                    theory.status = "Plausible"
+                    theory.note = "Initial hypothesis based on the crime scene."
+            elif theory.id == "theory_c":
+                if has_access_log and has_auth:
+                    theory.status = "Contradicted"
+                    theory.note = "Internal keycard logs and Voss's signed directives prove the operation was run from inside."
+                elif has_altered or has_recording:
+                    theory.status = "Weakening"
+                    theory.note = "Evidence tampering and officer recordings point to precinct personnel, not an outsider."
+                else:
+                    theory.status = "Plausible"
+                    theory.note = "Initial hypothesis based on the crime scene."
+
+    def select_theory(self, theory_id: str) -> bool:
+        """Sets the player's currently focused competing theory."""
+        if any(t.id == theory_id for t in self.theories):
+            self.selected_theory_id = theory_id
+            return True
+        return False
+
+    def get_theories(self) -> list[CaseTheory]:
+        """Returns the three competing theories with up-to-date status."""
+        return self.theories
+
+    def submit_final_deduction(self, answers: list[int]) -> bool:
+        """Evaluates the 3-question final deduction and records the outcome."""
+        if len(answers) != len(self.deduction_questions):
+            return False
+        self.deduction_answers = list(answers)
+        self.deduction_submitted = True
+        self.deduction_correct = all(
+            ans == q.correct_index for q, ans in zip(self.deduction_questions, answers)
+        )
+        return self.deduction_correct
 
     def is_gate_unlocked(self, gate_id: str) -> bool:
         """Returns True if the world progression gate is open."""
@@ -430,6 +702,10 @@ class EvidenceManager:
             "unlocked_gates": list(self.unlocked_gates),
             "found_keys": list(self.found_keys),
             "connections": [c.id for c in self.connections if c.discovered],
+            "selected_theory_id": self.selected_theory_id,
+            "deduction_answers": self.deduction_answers,
+            "deduction_submitted": self.deduction_submitted,
+            "deduction_correct": self.deduction_correct,
         }
 
     def import_save_data(self, data: dict):
@@ -448,3 +724,10 @@ class EvidenceManager:
         for q in self.questions:
             if q.required_evidence and all(self.is_recorded(e_id) for e_id in q.required_evidence):
                 q.resolved = True
+        self.selected_theory_id = data.get("selected_theory_id")
+        saved_answers = data.get("deduction_answers")
+        if isinstance(saved_answers, list) and len(saved_answers) == len(self.deduction_questions):
+            self.deduction_answers = saved_answers
+        self.deduction_submitted = bool(data.get("deduction_submitted", False))
+        self.deduction_correct = bool(data.get("deduction_correct", False))
+        self._update_theory_statuses()

@@ -1,0 +1,543 @@
+# CASE UNKNOWN
+## Precinct 13 — Case File 001
+### The Silent Witness
+**Complete Story and Evidence Design**
+
+---
+
+## 1. Story Overview
+
+Case Unknown is an exploration-based detective mystery set inside a police precinct over a single night.
+
+The player controls a detective who receives an unusual late-night call from the Commissioner. He asks the detective to come to the precinct alone. When the detective arrives at 11:47 PM, the Commissioner is already dead.
+
+The Commissioner had uncovered a corruption operation inside his own department. Several criminal investigations had been deliberately weakened by removing evidence, altering reports, and falsifying records of evidence transfers.
+
+The operation was controlled by Deputy Commissioner Adrian Voss.
+
+When the Commissioner discovered Voss's involvement and began collecting proof, Voss arranged a private meeting with him and murdered him. He then instructed officers involved in the operation to search the precinct for the remaining documents.
+
+The detective arrives while that search is still underway.
+
+There are no witnesses willing to explain what happened. The player must reconstruct the events through documents, records, recordings, and observations left behind.
+
+**The central mystery:** What was the Commissioner investigating, who was responsible for it, and what happened during his final meeting?
+
+## 2. The Corruption Operation
+
+### The Evidence Diversion Scheme
+
+Voss has been using his position as Deputy Commissioner to manipulate the department's handling of seized evidence.
+
+The operation works through three activities:
+
+1. **Evidence diversion:** Important exhibits from selected criminal investigations are removed from official custody under the justification of internal review or transfer.
+2. **Record manipulation:** Police reports and evidence registers are altered to make the transfers appear legitimate.
+3. **Case suppression:** Without the original exhibits, investigations become difficult to prosecute. Some cases collapse, while people connected to the operation avoid investigation.
+
+Several officers have helped execute these activities. Some know exactly what they are doing; others have simply followed instructions from senior officers.
+
+Voss benefits from the operation by protecting an outside criminal network with which he has an undisclosed arrangement.
+
+The story does not need to explain the outside network in detail. It is background to the corruption, not a second mystery the player must solve.
+
+### Why this works
+
+The corruption is understandable without requiring complicated explanations about politics, organized crime, or financial transactions.
+
+The player only needs to establish:
+
+- Evidence was removed.
+- Official records were manipulated.
+- The manipulation was authorized from within the department.
+- Voss was responsible for authorizing it.
+
+## 3. Main Characters
+
+### The Detective — Player Character
+
+The detective previously worked under the Commissioner and was one of the officers he trusted.
+
+The detective has since moved to another assignment and has not been involved in the cases currently under investigation.
+
+This explains why the Commissioner contacts them instead of using normal departmental channels.
+
+The detective's personal motivation is straightforward: the person who once mentored them has been murdered, and the detective wants to understand why.
+
+No elaborate backstory or additional character interactions are required.
+
+### The Commissioner — Victim
+
+The Commissioner is a senior officer who discovers irregularities in several closed criminal investigations.
+
+Initially, he believes the problems are caused by individual officers mishandling evidence. As he investigates, he discovers that the same authorization and transfer procedures appear across multiple cases.
+
+Eventually, he traces the pattern to Voss.
+
+He begins keeping private copies of documents because he no longer trusts the department's official records.
+
+His investigation ultimately leads to his death.
+
+### Adrian Voss — Deputy Commissioner
+
+Voss is the person responsible for the corruption operation and the murder.
+
+He should initially be introduced only through ordinary references to his position and responsibilities.
+
+His name appears in administrative documents, authorization records, and recordings. Nothing in the early investigation should explicitly label him as suspicious.
+
+As the player collects more evidence, Voss's role becomes increasingly difficult to explain away.
+
+He is not a theatrical villain. He is a senior officer who uses routine administrative authority to conceal criminal activity.
+
+### Other Officers
+
+A small number of unnamed officers are involved in the operation.
+
+They do not need individual character models, backstories, or dialogue trees. Their presence is established through recordings and their search activity inside the precinct.
+
+They provide evidence that the corruption extends beyond Voss.
+
+---
+
+## 4. Actual Sequence of Events
+
+This is the truth of what happened. The player does not receive this explanation directly.
+
+### Several months before the murder
+
+Voss begins using internal evidence-transfer procedures to divert important exhibits from selected investigations.
+
+The affected cases are gradually weakened. Reports are modified, evidence registers are updated, and the missing exhibits appear to have been transferred or destroyed through official channels.
+
+A few officers assist him.
+
+### Several weeks before the murder
+
+The Commissioner notices that several unrelated cases share suspiciously similar evidence-transfer records.
+
+He begins comparing old reports and discovers that the same authorization chain appears repeatedly.
+
+He suspects senior-level involvement.
+
+### A few days before the murder
+
+The Commissioner identifies Voss's authorization on several questionable transfers.
+
+He privately confronts Voss, demanding an explanation.
+
+Voss denies wrongdoing and tells him the transfers were legitimate.
+
+The Commissioner does not believe him. He begins collecting copies of the original documents and recording important details in his private notes.
+
+### The night of the murder
+
+**10:05 PM:** The Commissioner calls the detective.
+
+He tells them that he has uncovered something serious inside the department. He asks them to come to the precinct alone and avoid using official communication channels.
+
+**10:24 PM:** Voss enters the Commissioner's office for a private meeting.
+
+**10:39 PM:** The argument escalates. Voss realizes that the Commissioner has retained copies of the documents and intends to expose the operation. Voss murders him.
+
+**10:46 PM:** Voss leaves the office.
+
+**10:53 PM:** Officers acting under Voss's instructions begin searching for the Commissioner's remaining documents.
+
+They are particularly interested in his private notes and the original evidence-transfer records.
+
+**11:47 PM:** The detective arrives.
+
+The Commissioner is dead. The officers searching the precinct have not yet recovered everything.
+
+The game begins.
+
+---
+
+## 5. The Opening
+
+The opening should be short and inexpensive to implement.
+
+### Phone Call
+
+The player receives a call from the Commissioner.
+
+Suggested dialogue:
+
+**Commissioner:** "I need you at the precinct."
+
+**Detective:** "At this hour? What's happened?"
+
+**Commissioner:** "Something I should have noticed a long time ago. There are things happening inside this department that I can't explain over the phone."
+
+**Detective:** "Have you informed anyone?"
+
+**Commissioner:** "No. That's the problem. I don't know who I can trust anymore."
+
+**Detective:** "I'll come."
+
+**Commissioner:** "Come alone. And don't use the main entrance if you can avoid it."
+
+The call ends.
+
+A simple title card appears:
+
+**CASE UNKNOWN**
+
+*PRECINCT 13 — CASE FILE 001*
+
+*11:47 PM*
+
+The player begins in the Commissioner's Office, facing the body.
+
+No additional cinematic sequence is necessary.
+
+---
+
+## 6. Investigation Structure
+
+The existing four rooms remain unchanged.
+
+| Room | Narrative purpose |
+|---|---|
+| Commissioner's Office | Establish the murder and discover the Commissioner's investigation. |
+| Records Room | Uncover the evidence-diversion scheme. |
+| Recording Room | Establish the involvement of other officers and reconstruct the final meeting. |
+| Restricted Office | Establish Voss's authority, motive, and connection to the murder. |
+
+The investigation should move from an unexplained murder to departmental corruption, then to Voss's involvement, and finally to the reconstruction of the murder itself.
+
+---
+
+## 7. Final Evidence List
+
+There will be **10 primary evidence items**. Each item contributes a distinct piece of information.
+
+### Commissioner's Office
+
+**1. Commissioner's Investigation Notes**
+
+A private collection of handwritten notes.
+
+The notes describe several investigations that were closed despite missing exhibits and incomplete evidence records.
+
+Some entries mention repeated irregularities in the transfer process.
+
+One entry reads:
+
+"Same authorization chain. Different cases. This is not an administrative mistake."
+
+**What it establishes:** The Commissioner was investigating a pattern of deliberate evidence manipulation.
+
+**2. Missing Evidence Register**
+
+An internal register listing exhibits removed from official custody.
+
+Several cases have missing exhibits, but the corresponding transfer documents are incomplete or unsigned.
+
+A few entries refer to transfers approved by senior administration.
+
+**What it establishes:** Evidence was systematically removed from police custody.
+
+**3. Commissioner's Personal Appointment Record**
+
+A personal diary containing meeting entries and handwritten reminders.
+
+One entry records a private meeting with Deputy Commissioner Adrian Voss on the night of the murder.
+
+Another note reads:
+
+"Ask Voss about the original transfer sheets. Do not accept another copy."
+
+**What it establishes:** The Commissioner intended to confront Voss and had a specific reason to meet him.
+
+**4. Crime-scene Observations**
+
+An inspection record created by the detective through examination of the room.
+
+Relevant observations:
+
+- No obvious signs of forced entry.
+- Two drinking glasses were left in the office.
+- Furniture near the desk appears disturbed.
+- A document on the desk has been torn, leaving only part of its contents.
+- The scene suggests that the Commissioner was meeting someone he allowed into the office.
+
+**What it establishes:** The murder likely occurred during a private meeting rather than a random break-in.
+
+### Records Room
+
+**5. Altered Police Reports**
+
+Several reports from unrelated cases contain inconsistent information.
+
+Original and amended entries reveal that important exhibits were removed from the case records.
+
+A handwritten note on one report reads:
+
+"Revised as per administrative instruction."
+
+The reports share the same authorization reference.
+
+**What it establishes:** The missing evidence was accompanied by deliberate manipulation of official records.
+
+**6. Records Movement and Access Log**
+
+A combined record of restricted file transfers and office access.
+
+It shows that:
+
+- The same groups of case files were repeatedly moved after normal working hours.
+- Senior-level credentials were used to authorize transfers.
+- Voss's access credentials were recorded entering and leaving the Commissioner's office during the murder window.
+
+The last entry is particularly important because Voss's official departure record places him outside the precinct earlier that night.
+
+**What it establishes:** The operation involved senior access, and Voss was present at the precinct when he later claimed he was not.
+
+### Recording Room
+
+**7. Corrupt Officers' Recording**
+
+A recording between two officers discussing the search for the Commissioner's documents.
+
+Suggested transcript:
+
+**Officer 1:** "Did you find the original register?"
+
+**Officer 2:** "No. He kept copies somewhere."
+
+**Officer 1:** "The Deputy said we need everything before morning."
+
+**Officer 2:** "What about the Commissioner?"
+
+**Officer 1:** "He's not going to be a problem anymore."
+
+**Officer 2:** "You said that before."
+
+**What it establishes:** Other officers were involved in the cover-up, and Voss was directing the recovery of the missing documents.
+
+**Important:** The recording does not explicitly identify Voss as the murderer. It establishes his involvement in the operation and the officers' knowledge of the aftermath.
+
+### Restricted Office
+
+**8. Voss's Authorization Document**
+
+An official directive bearing Voss's signature.
+
+It authorizes the transfer and suppression of exhibits from several investigations.
+
+The document is formal and administrative in appearance.
+
+It should not look like an obvious confession.
+
+**What it establishes:** Voss personally authorized the actions at the centre of the corruption operation.
+
+**9. Cleared Safe Inventory**
+
+An inventory sheet documenting the contents of Voss's safe before its contents were removed.
+
+It lists original transfer records and correspondence relating to the affected investigations.
+
+Some items are marked as removed on the night of the murder.
+
+A handwritten note indicates that the original records were supposed to be destroyed after review.
+
+**What it establishes:** Voss was actively removing records that could expose the operation.
+
+**10. Private Correspondence**
+
+A retained copy of correspondence between the Commissioner and Voss.
+
+The Commissioner's message questions the repeated evidence transfers and asks Voss to explain why original documents do not match official records.
+
+Voss's reply is formal:
+
+"These matters fall under my administrative authority. Further inquiries should be directed through the proper departmental channels. I expect this matter to remain internal."
+
+A later handwritten addition by the Commissioner reads:
+
+"He knows I have the originals."
+
+**What it establishes:** Voss knew the Commissioner was investigating him and had a clear motive to prevent the investigation from continuing.
+
+---
+
+## 8. How the Player Reconstructs the Murder
+
+The player should not receive the complete explanation from any single item.
+
+Instead, the evidence forms three separate conclusions.
+
+### Conclusion 1: The Commissioner was investigating corruption
+
+Supported by:
+
+- Commissioner's Investigation Notes
+- Missing Evidence Register
+- Altered Police Reports
+
+The player realizes that the murder is connected to something happening inside the department.
+
+### Conclusion 2: Voss controlled the operation
+
+Supported by:
+
+- Records Movement and Access Log
+- Corrupt Officers' Recording
+- Voss's Authorization Document
+- Cleared Safe Inventory
+
+The player establishes that Voss was not merely mentioned in the investigation. He had authority over the transfers and was actively involved in concealing them.
+
+### Conclusion 3: Voss murdered the Commissioner
+
+Supported by:
+
+- Commissioner's Personal Appointment Record
+- Crime-scene Observations
+- Records Movement and Access Log
+- Private Correspondence
+- Corrupt Officers' Recording
+
+The player reconstructs the sequence:
+
+1. The Commissioner arranged a private meeting with Voss.
+2. Voss had a clear motive to stop him.
+3. The scene indicates a private meeting rather than an intrusion.
+4. Voss's access record places him inside the Commissioner's office during the murder window.
+5. His official departure record contradicts that access record.
+6. His officers subsequently searched for the Commissioner's remaining documents.
+
+Together, these facts establish Voss as the murderer.
+
+The player should have to connect the meeting, motive, opportunity, and subsequent cover-up.
+
+---
+
+## 9. Competing Theories
+
+The journal presents three initial explanations.
+
+### Theory A — Departmental Cover-up
+
+Someone inside the department murdered the Commissioner to prevent him from exposing corruption.
+
+### Theory B — Personal Conflict
+
+The Commissioner had a private disagreement with someone, and the murder was unrelated to the missing evidence.
+
+### Theory C — Outside Operation
+
+Someone connected to the criminal operation discovered the Commissioner's investigation and intervened.
+
+These theories are not equally plausible forever.
+
+As evidence accumulates:
+
+- Theory A gains support.
+- Theory B becomes less convincing as the administrative evidence develops.
+- Theory C loses support as internal access records and Voss's authority become clear.
+
+The player can select a theory as their current focus, but the story does not branch into different versions.
+
+---
+
+## 10. Final Deduction
+
+Once the player has collected and examined the primary evidence, the journal presents a final deduction.
+
+The player must answer three questions:
+
+1. Who controlled the evidence-diversion operation?
+2. Why was the Commissioner murdered?
+3. Who had the opportunity to murder him?
+
+The correct conclusion is:
+
+**Adrian Voss murdered the Commissioner to prevent him from exposing the evidence-diversion operation.**
+
+A wrong final accusation triggers the lesser ending already established in the investigation design.
+
+A correct conclusion allows the player to proceed to the exit.
+
+---
+
+## 11. Ending
+
+The detective gathers the evidence and leaves the precinct.
+
+The final journal entry reads:
+
+"Deputy Commissioner Adrian Voss. The authorization records, access logs, correspondence, and the events surrounding the Commissioner's death point to the same conclusion.
+
+The Commissioner was killed because he discovered what was happening inside his own department.
+
+The officers involved were not acting independently. Someone with authority had organized the operation and made sure the evidence disappeared.
+
+The investigation is no longer about missing files.
+
+It is about the people who made them disappear."
+
+The detective exits the precinct with the collected evidence.
+
+The final screen displays:
+
+**CASE FILE 001 — CLOSED**
+
+*The evidence has been recovered.*
+
+*The investigation has only begun.*
+
+This leaves room for another case without requiring a sequel or an unresolved murder mystery in the current game.
+
+---
+
+## 12. Implementation Boundaries
+
+The story is intentionally designed around the existing game.
+
+### Required
+
+- Four existing rooms.
+- Existing player movement and interaction system.
+- Ten evidence inspection panels.
+- Documents and recordings presented through existing UI components.
+- Journal with Evidence, Theories, Active Leads, and Connections.
+- A small set of deduction choices.
+- One final accusation.
+- Existing escape/ending sequence.
+
+### Not required
+
+- Additional rooms or maps.
+- A playable flashback.
+- NPC dialogue trees.
+- A Voss character model or direct confrontation.
+- A complex investigation simulation.
+- Branching storylines.
+- Multiple major endings.
+- New combat, chase, or stealth mechanics.
+
+The officers already present in the game can remain environmental threats. Their narrative role is established through the recording and the evidence they are searching for.
+
+---
+
+## 13. Final Narrative Principles
+
+1. Voss's name appears naturally before he becomes suspicious.
+2. Documents should sound like believable police records, not exposition written for the player.
+3. No single document should explain the entire corruption operation.
+4. Voss's authorization proves involvement in corruption, not murder.
+5. The murder conclusion requires motive, opportunity, and a contradiction in the official timeline.
+6. The detective never needs to meet or speak with Voss.
+7. Every piece of evidence must contribute something distinct.
+8. The story must remain understandable without voice acting or lengthy cutscenes.
+
+**Final design direction:**
+
+Case Unknown is a small, evidence-driven police mystery about a detective uncovering corruption within their own department. The player arrives after the murder, discovers the Commissioner's investigation, follows a trail of altered records, and gradually identifies Deputy Commissioner Adrian Voss as the person responsible.
+
+The story is told entirely through what the Commissioner left behind and what the people involved failed to conceal.
+
+**The murderer is known to the story designer. The player has to prove it.**

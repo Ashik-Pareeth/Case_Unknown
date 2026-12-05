@@ -23,13 +23,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from src.evidence_manager import EvidenceManager
 from src.interaction import InteractionManager
+from src.journal_view import JournalView, TAB_EVIDENCE, TAB_CONNECTIONS, TAB_QUESTIONS, TAB_THEORIES, TAB_DEDUCTION
 from src.player import Player
 from src.puzzles import NumberLockPuzzle
 from src.room import Room
 from src.rooms_data import ROOMS_DATA
 from src.save_manager import SaveManager
 from src.settings import SCREEN_HEIGHT, SCREEN_WIDTH
-from src.story_screens import create_ending_sequence, create_intro_sequence
+from src.story_screens import create_ending_sequence, create_intro_sequence, create_lesser_ending_sequence
 from src.treasure import TreasureManager
 
 
@@ -115,13 +116,17 @@ class TestEndToEndPlaythrough(unittest.TestCase):
             east_door = next(d for d in room.doorways if d["wall"] == "right")
             self.assertTrue(room.check_door_transitions(east_door["trigger_rect"]).get("blocked"))
 
-            # Inspect desk, filing cabinet, and hidden key
+            # Inspect desk, filing cabinet, bookshelf, body, and hidden key
             self._interact_with_object(interaction_mgr, player, "commissioner_desk")
             self._interact_with_object(interaction_mgr, player, "commissioner_cabinet")
+            self._interact_with_object(interaction_mgr, player, "commissioner_bookshelf")
+            self._interact_with_object(interaction_mgr, player, "commissioner_body")
             self._interact_with_object(interaction_mgr, player, "hidden_records_key")
 
             self.assertTrue(evidence_mgr.is_recorded("commissioner_notes"))
             self.assertTrue(evidence_mgr.is_recorded("missing_evidence_register"))
+            self.assertTrue(evidence_mgr.is_recorded("commissioner_appointment_record"))
+            self.assertTrue(evidence_mgr.is_recorded("crime_scene_observations"))
             self.assertTrue(evidence_mgr.has_key("records_room_key"))
 
             # Immediate save & reload check mid-case
@@ -152,8 +157,10 @@ class TestEndToEndPlaythrough(unittest.TestCase):
 
             # 3. Room 2: Records Room
             self._interact_with_object(interaction_mgr, player, "ledger_cabinet")
+            self._interact_with_object(interaction_mgr, player, "clerk_table")
             self._interact_with_object(interaction_mgr, player, "railway_painting")
             self.assertTrue(evidence_mgr.is_recorded("altered_police_reports"))
+            self.assertTrue(evidence_mgr.is_recorded("records_movement_log"))
 
             keypad_door = next(d for d in room.doorways if d["wall"] == "right")
             door_check = room.check_door_transitions(keypad_door["trigger_rect"])
@@ -193,9 +200,34 @@ class TestEndToEndPlaythrough(unittest.TestCase):
             self.assertTrue(room.check_door_transitions(escape_door["trigger_rect"]).get("blocked"))
 
             self._interact_with_object(interaction_mgr, player, "voss_desk")
+            self._interact_with_object(interaction_mgr, player, "voss_safe")
+            self._interact_with_object(interaction_mgr, player, "executive_sofa")
+            self.assertEqual(len(evidence_mgr.get_recorded_items()), 10)
             self.assertTrue(evidence_mgr.has_all_required_evidence())
             self.assertEqual(len(evidence_mgr.get_discovered_connections()), 3)
             self.assertTrue(all(q.resolved for q in evidence_mgr.get_all_questions()))
+
+            # Verify competing theories updated and can be focused
+            theories = {t.id: t for t in evidence_mgr.get_theories()}
+            self.assertEqual(theories["theory_a"].status, "Strongly Supported")
+            self.assertEqual(theories["theory_b"].status, "Contradicted")
+            self.assertEqual(theories["theory_c"].status, "Contradicted")
+            self.assertTrue(evidence_mgr.select_theory("theory_a"))
+
+            # Verify Journal renders all 5 tabs without error
+            screen = pygame.display.get_surface()
+            journal = JournalView(evidence_mgr)
+            for tab in (TAB_EVIDENCE, TAB_CONNECTIONS, TAB_QUESTIONS, TAB_THEORIES, TAB_DEDUCTION):
+                journal.current_tab = tab
+                journal.render(screen)
+
+            # Verify Final Deduction (wrong vs correct)
+            self.assertFalse(evidence_mgr.submit_final_deduction([0, 0, 0]))
+            lesser = create_lesser_ending_sequence()
+            self.assertFalse(lesser.is_finished)
+
+            self.assertTrue(evidence_mgr.submit_final_deduction([1, 0, 2]))
+            self.assertTrue(evidence_mgr.deduction_correct)
 
             escape_result = room.check_door_transitions(escape_door["trigger_rect"])
             self.assertTrue(escape_result.get("escape"))
