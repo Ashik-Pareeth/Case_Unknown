@@ -53,6 +53,13 @@ class JournalView:
         self.deduction_choices: list[int] = [0, 0, 0]
         self.deduction_outcome: str | None = None  # "correct" or "wrong" when submitted
 
+        # Clickable UI hit-targets populated during render()
+        self._tab_rects: list[tuple[int, pygame.Rect]] = []
+        self._evidence_rects: list[tuple[int, pygame.Rect]] = []
+        self._theory_rects: list[tuple[int, pygame.Rect]] = []
+        self._deduction_q_rects: list[tuple[int, pygame.Rect]] = []
+        self._deduction_submit_rect: pygame.Rect | None = None
+
         # Fonts
         pygame.font.init()
         self.font_header = pygame.font.SysFont("trebuchetms", 20, bold=True)
@@ -65,7 +72,54 @@ class JournalView:
         self.font_footer = pygame.font.SysFont("trebuchetms", 12)
 
     def handle_event(self, event: pygame.event.Event) -> bool:
-        """Processes navigation and tab switching. Returns True if closed."""
+        """Processes keyboard and mouse navigation. Returns True if closed."""
+        if event.type == pygame.MOUSEWHEEL:
+            if self.current_tab == TAB_EVIDENCE:
+                items = self.evidence_manager.get_recorded_items()
+                if items:
+                    self.selected_evidence_index = max(
+                        0, min(len(items) - 1, self.selected_evidence_index - event.y)
+                    )
+                    play_sound("ui_select")
+            return False
+
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            pos = event.pos
+            for tab_id, rect in self._tab_rects:
+                if rect.collidepoint(pos):
+                    self.current_tab = tab_id
+                    play_sound("journal_flip")
+                    return False
+
+            if self.current_tab == TAB_EVIDENCE:
+                for idx, rect in self._evidence_rects:
+                    if rect.collidepoint(pos):
+                        self.selected_evidence_index = idx
+                        play_sound("ui_select")
+                        return False
+            elif self.current_tab == TAB_THEORIES:
+                theories = self.evidence_manager.get_theories()
+                for idx, rect in self._theory_rects:
+                    if rect.collidepoint(pos) and idx < len(theories):
+                        self.selected_theory_index = idx
+                        self.evidence_manager.select_theory(theories[idx].id)
+                        play_sound("ui_select")
+                        return False
+            elif self.current_tab == TAB_DEDUCTION and self.evidence_manager.has_all_required_evidence():
+                for idx, rect in self._deduction_q_rects:
+                    if rect.collidepoint(pos):
+                        self.selected_deduction_q = idx
+                        q = self.evidence_manager.deduction_questions[idx]
+                        self.deduction_choices[idx] = (self.deduction_choices[idx] + 1) % len(q.options)
+                        play_sound("ui_select")
+                        return False
+                if self._deduction_submit_rect and self._deduction_submit_rect.collidepoint(pos):
+                    play_sound("ui_select")
+                    is_correct = self.evidence_manager.submit_final_deduction(self.deduction_choices)
+                    self.deduction_outcome = "correct" if is_correct else "wrong"
+                    return True
+            return False
+
         if event.type != pygame.KEYDOWN:
             return False
 
@@ -225,15 +279,18 @@ class JournalView:
             (TAB_DEDUCTION, "[5] DEDUCTION"),
         ]
 
+        self._tab_rects = []
         for i, (tab_id, label) in enumerate(tabs_data):
             tx = jx + 30 + i * (tab_w + 10)
+            tab_rect = pygame.Rect(tx, tab_y, tab_w, tab_h)
+            self._tab_rects.append((tab_id, tab_rect))
             is_active = self.current_tab == tab_id
             bg_col = (34, 38, 46) if is_active else (20, 22, 28)
             border_col = UI_ACCENT_GOLD if is_active else (70, 75, 85)
             text_col = UI_ACCENT_GOLD if is_active else UI_TEXT_MUTED
 
-            pygame.draw.rect(surface, bg_col, (tx, tab_y, tab_w, tab_h), border_radius=4)
-            pygame.draw.rect(surface, border_col, (tx, tab_y, tab_w, tab_h), 1 if not is_active else 2, border_radius=4)
+            pygame.draw.rect(surface, bg_col, tab_rect, border_radius=4)
+            pygame.draw.rect(surface, border_col, tab_rect, 1 if not is_active else 2, border_radius=4)
 
             t_text = self.font_tab.render(label, True, text_col)
             surface.blit(t_text, (tx + (tab_w - t_text.get_width()) // 2, tab_y + 9))
@@ -288,6 +345,7 @@ class JournalView:
         if self.selected_evidence_index < start_idx:
             start_idx = self.selected_evidence_index
 
+        self._evidence_rects = []
         item_y = y
         for i in range(start_idx, min(len(recorded_items), start_idx + max_visible)):
             item = recorded_items[i]
@@ -295,8 +353,10 @@ class JournalView:
             row_bg = (38, 42, 52) if is_sel else (24, 27, 34)
             row_border = UI_ACCENT_GOLD if is_sel else (55, 60, 70)
 
-            pygame.draw.rect(surface, row_bg, (x, item_y, list_w, row_h), border_radius=4)
-            pygame.draw.rect(surface, row_border, (x, item_y, list_w, row_h), 1 if not is_sel else 2, border_radius=4)
+            row_rect = pygame.Rect(x, item_y, list_w, row_h)
+            self._evidence_rects.append((i, row_rect))
+            pygame.draw.rect(surface, row_bg, row_rect, border_radius=4)
+            pygame.draw.rect(surface, row_border, row_rect, 1 if not is_sel else 2, border_radius=4)
 
             if is_sel:
                 pygame.draw.rect(surface, UI_ACCENT_GOLD, (x, item_y, 4, row_h), border_top_left_radius=4, border_bottom_left_radius=4)
@@ -434,6 +494,7 @@ class JournalView:
         theories = self.evidence_manager.get_theories()
         self.selected_theory_index = max(0, min(self.selected_theory_index, len(theories) - 1))
 
+        self._theory_rects = []
         ty = y
         for i, theory in enumerate(theories):
             is_cursor = i == self.selected_theory_index
@@ -442,8 +503,10 @@ class JournalView:
             bg_col = (34, 38, 48) if is_cursor else (22, 25, 32)
             border_col = UI_ACCENT_GOLD if (is_cursor or is_focus) else (65, 70, 82)
 
-            pygame.draw.rect(surface, bg_col, (x, ty, w, card_h), border_radius=6)
-            pygame.draw.rect(surface, border_col, (x, ty, w, card_h), 2 if is_cursor else 1, border_radius=6)
+            card_rect = pygame.Rect(x, ty, w, card_h)
+            self._theory_rects.append((i, card_rect))
+            pygame.draw.rect(surface, bg_col, card_rect, border_radius=6)
+            pygame.draw.rect(surface, border_col, card_rect, 2 if is_cursor else 1, border_radius=6)
             if is_focus:
                 pygame.draw.rect(surface, UI_ACCENT_GOLD, (x, ty, 6, card_h), border_top_left_radius=6, border_bottom_left_radius=6)
 
@@ -498,14 +561,18 @@ class JournalView:
         questions = self.evidence_manager.deduction_questions
         self.selected_deduction_q = max(0, min(self.selected_deduction_q, len(questions) - 1))
 
+        self._deduction_q_rects = []
+        self._deduction_submit_rect = None
         for i, dq in enumerate(questions):
             is_sel = i == self.selected_deduction_q
             card_h = 98
             bg_col = (34, 38, 48) if is_sel else (22, 25, 32)
             border_col = UI_ACCENT_GOLD if is_sel else (65, 70, 82)
 
-            pygame.draw.rect(surface, bg_col, (x, qy, w, card_h), border_radius=6)
-            pygame.draw.rect(surface, border_col, (x, qy, w, card_h), 2 if is_sel else 1, border_radius=6)
+            card_rect = pygame.Rect(x, qy, w, card_h)
+            self._deduction_q_rects.append((i, card_rect))
+            pygame.draw.rect(surface, bg_col, card_rect, border_radius=6)
+            pygame.draw.rect(surface, border_col, card_rect, 2 if is_sel else 1, border_radius=6)
 
             q_title = self.font_item_title.render(dq.prompt, True, UI_TEXT_TITLE if is_sel else UI_TEXT_BODY)
             surface.blit(q_title, (x + 16, qy + 12))
@@ -520,5 +587,9 @@ class JournalView:
 
             qy += card_h + 12
 
-        submit_s = self.font_tab.render("[ PRESS ENTER TO SUBMIT FINAL ACCUSATION ]", True, UI_ACCENT_GOLD)
-        surface.blit(submit_s, (x + (w - submit_s.get_width()) // 2, qy + 8))
+        submit_s = self.font_tab.render("[ PRESS ENTER OR CLICK TO SUBMIT FINAL ACCUSATION ]", True, UI_ACCENT_GOLD)
+        submit_rect = pygame.Rect(x + (w - submit_s.get_width()) // 2 - 12, qy + 4, submit_s.get_width() + 24, 28)
+        self._deduction_submit_rect = submit_rect
+        pygame.draw.rect(surface, (34, 38, 48), submit_rect, border_radius=4)
+        pygame.draw.rect(surface, UI_ACCENT_GOLD, submit_rect, 1, border_radius=4)
+        surface.blit(submit_s, (x + (w - submit_s.get_width()) // 2, qy + 10))
