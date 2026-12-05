@@ -414,7 +414,7 @@ def main():
                     play_sound("game_over")
                     game_over_modal = GameOverWindow(
                         reason="A patrol officer spotted you inside the restricted corridor.",
-                        image_path="assets/assets/game_over.png",
+                        image_path="assets/assets/game_over2.png",
                     )
                     game_state = STATE_GAME_OVER
                     detection_timer = 0.0

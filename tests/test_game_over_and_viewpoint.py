@@ -15,7 +15,7 @@ from src.npc import AutonomousNPC, RoomNPCController, point_in_polygon, polygon_
 from src.player import Player
 from src.room import Room
 from src.rooms_data import ROOMS_DATA
-from src.interaction import InteractionManager
+from src.interaction import Interactable, InteractionManager
 from src.evidence_manager import EvidenceManager
 from src.save_manager import SaveManager
 from src.game_over import GameOverWindow
@@ -143,6 +143,52 @@ class TestGameOverAndViewpoint(unittest.TestCase):
         self.assertTrue(game_over.handle_event(key_event))
         self.assertTrue(game_over.finished)
         self.assertTrue(game_over.update(0.0))
+
+    def test_game_over_art_loads_without_distortion(self):
+        image_path = "assets/assets/game_over2.png"
+        game_over = GameOverWindow(image_path=image_path)
+
+        self.assertIsNotNone(game_over.image)
+        source = pygame.image.load(image_path)
+        source_ratio = source.get_width() / source.get_height()
+        displayed_ratio = game_over.image.get_width() / game_over.image.get_height()
+        self.assertAlmostEqual(displayed_ratio, source_ratio, places=2)
+
+        game_over.draw(self.screen)
+
+    def test_primary_evidence_art_loads_in_inspection_cards(self):
+        expected_ids = {
+            "commissioner_notes",
+            "missing_evidence_register",
+            "altered_police_reports",
+            "corrupt_officers_recording",
+            "voss_authorization_doc",
+        }
+        entries = {}
+        for room_data in ROOMS_DATA.values():
+            for section in ("furniture", "interactables"):
+                for entry in room_data.get(section, []):
+                    evidence_id = entry.get("evidence_id")
+                    if evidence_id in expected_ids:
+                        entries[evidence_id] = entry
+
+        self.assertEqual(set(entries), expected_ids)
+        interaction_mgr = InteractionManager()
+        for evidence_id, entry in entries.items():
+            image_path = entry.get("image")
+            self.assertTrue(image_path, evidence_id)
+            self.assertTrue(os.path.isfile(image_path), image_path)
+            obj = Interactable(
+                obj_id=entry["id"],
+                name=entry["name"],
+                description=entry["description"],
+                trigger_rect=pygame.Rect(0, 0, 1, 1),
+                badge_pos=(0, 0),
+                obj_type=entry["obj_type"],
+                evidence_id=evidence_id,
+                image=image_path,
+            )
+            self.assertIsNotNone(interaction_mgr.get_asset_surface(obj), image_path)
 
     def test_full_detection_and_save_clearing_integration(self):
         """Simulates full detection cycle: save game -> player collides with NPC cone -> game over -> save cleared."""

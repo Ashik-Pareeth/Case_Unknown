@@ -549,6 +549,7 @@ ROOMS_DATA = {
                 "description": "Papers are scattered across the blotter. Tucked under the desk lamp are the Commissioner's private investigation notes.",
                 "obj_type": "evidence",
                 "evidence_id": "commissioner_notes",
+                "image": "assets/assets/Commissioner’s Handwritten Notes.png",
                 "full_text": (
                     "COMMISSIONER'S PRIVATE NOTES:\n"
                     "Several active criminal investigations have been quietly stalled or buried.\n"
@@ -584,6 +585,7 @@ ROOMS_DATA = {
                 "description": "One drawer has been pried open. Inside is an internal audit flagging evidence removed from official records.",
                 "obj_type": "evidence",
                 "evidence_id": "missing_evidence_register",
+                "image": "assets/assets/Evidence Register (Missing File).png",
                 "full_text": (
                     "EVIDENCE CUSTODY AUDIT:\n"
                     "Four felony case folders show missing exhibits and unsigned release slips.\n"
@@ -689,6 +691,7 @@ ROOMS_DATA = {
                 "description": "Official investigation reports have been rewritten and signed off by the night-shift Records Officer.",
                 "obj_type": "evidence",
                 "evidence_id": "altered_police_reports",
+                "image": "assets/assets/Marked-Up Police Reports.png",
                 "full_text": (
                     "PRECINCT RECORDS LOG — ALTERED FILES:\n"
                     "Three investigation reports have been rewritten to drop key suspect links.\n"
@@ -782,6 +785,7 @@ ROOMS_DATA = {
                 "description": "A reel-to-reel recorder holding a hidden recording the Commissioner made of corrupt officers.",
                 "obj_type": "evidence",
                 "evidence_id": "corrupt_officers_recording",
+                "image": "assets/assets/Reel-to-Reel Recorder.png",
                 "full_text": (
                     "AUDIO TRANSCRIPT [RECORDED EVIDENCE]:\n"
                     "OFFICER 1: 'The Commissioner knows about the altered files. He's taking it public.'\n"
@@ -866,6 +870,7 @@ ROOMS_DATA = {
                 "description": "Heavy mahogany desk. Pinned beneath the blotter is a signed authorization linking Adrian Voss to the cover-up.",
                 "obj_type": "evidence",
                 "evidence_id": "voss_authorization_doc",
+                "image": "assets/assets/Sealed Authorization Document.png",
                 "full_text": (
                     "INTERNAL AUTHORIZATION — DEPUTY COMMISSIONER:\n"
                     "Issued by: Adrian Voss, Deputy Commissioner.\n"

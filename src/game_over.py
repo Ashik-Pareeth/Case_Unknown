@@ -80,7 +80,14 @@ class GameOverWindow:
         try:
             image = pygame.image.load(image_path).convert_alpha()
 
-            return pygame.transform.smoothscale(image, self.image_rect.size)
+            image_width, image_height = image.get_size()
+            target_width, target_height = self.image_rect.size
+            scale = min(target_width / image_width, target_height / image_height)
+            scaled_size = (
+                max(1, round(image_width * scale)),
+                max(1, round(image_height * scale)),
+            )
+            return pygame.transform.smoothscale(image, scaled_size)
 
         except (pygame.error, FileNotFoundError) as exc:
             print(f"Game-over image could not be loaded: {exc}")
@@ -96,7 +103,9 @@ class GameOverWindow:
 
             image_surface = pygame.Surface(rect.size, pygame.SRCALPHA)
 
-            image_surface.blit(self.image, (0, 0))
+            image_surface.blit(
+                self.image, self.image.get_rect(center=image_surface.get_rect().center)
+            )
 
             mask = pygame.Surface(rect.size, pygame.SRCALPHA)
 
