@@ -54,12 +54,12 @@ from src.treasure import TreasureManager
 from src.map_view import PrecinctMapView
 from src.menu import MenuSystem
 from src.evidence_manager import EvidenceManager
-from src.journal_view import JournalView
+from src.journal_view import JournalView, TAB_DEDUCTION
 from src.save_manager import SaveManager
 from src.evidence_reveal import EvidenceRevealModal
 from src.puzzles import NumberLockPuzzle
 from src.game_over import GameOverWindow
-from src.story_screens import create_intro_sequence, create_ending_sequence
+from src.story_screens import create_intro_sequence, create_ending_sequence, create_lesser_ending_sequence
 from src.ui.display import scale_mouse_event
 
 
@@ -252,7 +252,24 @@ def main():
             # ---------------------------------------------------------
             elif game_state == STATE_JOURNAL:
                 if journal_view.handle_event(event):
-                    game_state = STATE_PLAYING if has_active_game else STATE_MENU
+                    outcome = journal_view.deduction_outcome
+                    journal_view.deduction_outcome = None
+                    if outcome == "wrong":
+                        save_mgr.clear_save()
+                        has_active_game = False
+                        active_story = create_lesser_ending_sequence()
+                        game_state = STATE_ENDING
+                    elif outcome == "correct":
+                        persist_progress()
+                        evidence_mgr._queue_toast(
+                            "DEDUCTION CONFIRMED",
+                            "Proceed to the Precinct Exit to close the case.",
+                        )
+                        game_state = STATE_PLAYING if has_active_game else STATE_MENU
+                    else:
+                        if has_active_game:
+                            persist_progress()
+                        game_state = STATE_PLAYING if has_active_game else STATE_MENU
 
             # ---------------------------------------------------------
             # State: MAP
@@ -480,7 +497,8 @@ def main():
                         if not evidence_mgr.is_recorded(item.id)
                     ]
                     if missing:
-                        msg = f"Need {len(missing)}/5: check {missing[0].room_name}"
+                        total_ev = len(evidence_mgr.evidence_db)
+                        msg = f"Need {len(missing)}/{total_ev}: check {missing[0].room_name}"
                     else:
                         msg = door["door"].get("gate_msg", "This passage is locked.")
                 else:
@@ -497,11 +515,26 @@ def main():
                     player.pos.y -= 16
                 player.update_rects()
             elif door and door.get("escape"):
-                play_sound("door_open")
-                save_mgr.clear_save()
-                has_active_game = False
-                active_story = create_ending_sequence()
-                game_state = STATE_ENDING
+                if not evidence_mgr.deduction_submitted:
+                    play_sound("journal_flip")
+                    journal_view.current_tab = TAB_DEDUCTION
+                    player.pos.y -= 16
+                    player.update_rects()
+                    evidence_mgr.show_or_extend_toast(
+                        "FINAL DEDUCTION REQUIRED",
+                        "Complete your final accusation in the Journal before exiting.",
+                    )
+                    game_state = STATE_JOURNAL
+                else:
+                    play_sound("door_open")
+                    save_mgr.clear_save()
+                    has_active_game = False
+                    active_story = (
+                        create_ending_sequence()
+                        if evidence_mgr.deduction_correct
+                        else create_lesser_ending_sequence()
+                    )
+                    game_state = STATE_ENDING
             elif door:
                 play_sound("door_open")
                 current_room_id = door["target_room"]

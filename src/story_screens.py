@@ -141,34 +141,31 @@ class StorySequenceScreen:
 
 
 def create_intro_sequence() -> StorySequenceScreen:
-    """Creates the 2-scene opening cutscene for a new game."""
+    """Creates the opening phone call and title card sequence (§5)."""
     scenes = [
         {
-            "kicker": "OPENING — SCENE 1",
-            "title": "The Phone Call",
+            "kicker": "OPENING — PHONE CALL",
+            "title": "10:05 PM",
             "lines": [
-                ("Commissioner", '"I need you to come to the precinct. There\'s something I\'ve been investigating, and I think I\'ve finally found the connection."'),
-                ("Detective", '"What is it? Can\'t you tell me over the phone?"'),
-                ("Commissioner", '"No. I don\'t think this line is secure. There are people in this department I can\'t trust anymore."'),
-                ("Detective", '"What happened?"'),
-                ("Commissioner", '"Just get here. Come alone. I\'ll explain everything when you arrive."'),
+                ("Commissioner", '"I need you at the precinct."'),
+                ("Detective", '"At this hour? What\'s happened?"'),
+                ("Commissioner", '"Something I should have noticed a long time ago. There are things happening inside this department that I can\'t explain over the phone."'),
+                ("Detective", '"Have you informed anyone?"'),
+                ("Commissioner", '"No. That\'s the problem. I don\'t know who I can trust anymore."'),
+                ("Detective", '"I\'ll come."'),
+                ("Commissioner", '"Come alone. And don\'t use the main entrance if you can avoid it."'),
                 ("", "The call ends."),
-                ("italic", "11:47 PM — Central Police Precinct"),
             ],
             "prompt": "Press [SPACE] or [ENTER] to continue",
         },
         {
-            "kicker": "OPENING — SCENE 2",
-            "title": "The Discovery",
+            "kicker": "PRECINCT 13 — CASE FILE 001",
+            "title": "CASE UNKNOWN",
             "lines": [
-                ("", "The precinct is unusually quiet. The detective enters the Commissioner's office. The door is slightly open."),
-                ("", "The Commissioner is lying motionless on the floor beside his desk. Papers are scattered around the room, and a chair has been knocked over."),
-                ("", "The detective approaches and checks for a pulse."),
-                ("Detective", '"No... God damn it."'),
-                ("", "A short pause. Footsteps can be heard outside."),
-                ("Unknown Officer", '"Check his office. He must have kept it somewhere."'),
-                ("", "The detective turns towards the door."),
-                ("italic", "Someone is still inside the precinct."),
+                ("italic", "11:47 PM"),
+                ("", "You enter the Commissioner's Office alone."),
+                ("", "The Commissioner lies motionless beside his desk. Papers are scattered across the floor, and officers are searching the precinct for what he left behind."),
+                ("italic", "Reconstruct what happened through the records left behind."),
             ],
             "prompt": "Press [SPACE] or [ENTER] to begin investigation",
         },
@@ -177,15 +174,43 @@ def create_intro_sequence() -> StorySequenceScreen:
 
 
 def create_ending_sequence() -> StorySequenceScreen:
-    """Creates the short ending screen after escaping with the evidence."""
+    """Creates the closing sequence after a correct final deduction (§11)."""
     scenes = [
         {
-            "kicker": "CASE CLOSED — ESCAPE",
-            "title": "Out of the Precinct",
+            "kicker": "FINAL JOURNAL ENTRY",
+            "title": "The Silent Witness",
             "lines": [
-                ("", "The detective finally makes it out of the precinct with the evidence."),
-                ("", "He now knows who killed the Commissioner and why."),
-                ("italic", "But the documents reveal that the corruption may extend beyond the officers he encountered that night."),
+                ("", "Deputy Commissioner Adrian Voss. The authorization records, access logs, correspondence, and the events surrounding the Commissioner's death point to the same conclusion."),
+                ("", "The Commissioner was killed because he discovered what was happening inside his own department."),
+                ("", "The officers involved were not acting independently. Someone with authority had organized the operation and made sure the evidence disappeared."),
+                ("italic", "The investigation is no longer about missing files. It is about the people who made them disappear."),
+            ],
+            "prompt": "Press [SPACE] or [ENTER] to continue",
+        },
+        {
+            "kicker": "PRECINCT 13",
+            "title": "CASE FILE 001 — CLOSED",
+            "lines": [
+                ("", "The detective exits the precinct with the collected evidence."),
+                ("italic", "The evidence has been recovered."),
+                ("italic", "The investigation has only begun."),
+            ],
+            "prompt": "Press [SPACE] or [ENTER] to return to menu",
+        },
+    ]
+    return StorySequenceScreen(scenes)
+
+
+def create_lesser_ending_sequence() -> StorySequenceScreen:
+    """Creates the lesser ending when the final accusation is incorrect (§10)."""
+    scenes = [
+        {
+            "kicker": "PRECINCT 13 — INCONCLUSIVE REPORT",
+            "title": "CASE FILE 001 — UNRESOLVED",
+            "lines": [
+                ("", "You leave the precinct with the recovered documents, but your final report fails to connect the evidence-diversion scheme, the motive, and the murderer's opportunity."),
+                ("", "Without an airtight case against the true architect inside the department, internal review stalls the inquiry."),
+                ("italic", "The files are out of the building, but the person who ordered the cover-up remains in command."),
             ],
             "prompt": "Press [SPACE] or [ENTER] to return to menu",
         },
