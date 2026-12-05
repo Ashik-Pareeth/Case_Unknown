@@ -292,6 +292,23 @@ NPC_PATROL_PATHS: dict[str, list[list[tuple[int, int]]]] = {
 _DIRECTIONS = ("down", "left", "up", "right")
 NPC_COUNT_PER_ROOM = 3
 
+# Predictable, non-overlapping fixed patrol loops used in Normal Mode.
+# Each room uses 2 guards walking steady rectangular circuits with no random pauses.
+NPC_FIXED_PATROL_PATHS: dict[str, list[list[tuple[int, int]]]] = {
+    "records_room": [
+        [(280, 230), (360, 230), (360, 460), (200, 460), (200, 290), (280, 290)],
+        [(530, 240), (790, 240), (790, 440), (530, 440)],
+    ],
+    "recording_room": [
+        [(200, 210), (340, 210), (340, 460), (200, 460)],
+        [(610, 250), (760, 250), (760, 460), (610, 460)],
+    ],
+    "restricted_office": [
+        [(220, 200), (350, 200), (350, 380), (220, 380)],
+        [(610, 230), (760, 230), (760, 450), (610, 450)],
+    ],
+}
+
 
 class AutonomousNPC:
     """A patrolling NPC that moves in a predetermined, invisible loop.
@@ -657,13 +674,108 @@ class AutonomousNPC:
         return True
 
 
+class FixedPathNPC(AutonomousNPC):
+    """A predictable, deterministic NPC that follows a fixed loop without random pauses.
+
+    Designed for Normal Mode: guards walk a steady circuit at a moderate pace,
+    never randomly stopping or turning in unpredictable directions, while still
+    respecting doorway line-of-sight safety.
+    """
+
+    def __init__(
+        self,
+        start_pos: tuple[int, int] | list[tuple[int, int]],
+        palette_index: int = 0,
+        door_targets: tuple[tuple[int, int], ...] = (),
+        path: list[tuple[int, int]] | None = None,
+    ):
+        super().__init__(
+            start_pos=start_pos,
+            palette_index=palette_index,
+            seed=0,
+            door_targets=door_targets,
+            path=path,
+        )
+        self.speed = 46.0
+        self.vision_range = 160
+        self.phase = "walk"
+        self.state = "walk"
+
+    def update(
+        self,
+        delta_time: float,
+        bounds: pygame.Rect,
+        solid_objects: list[pygame.Rect],
+        other_npcs: list[pygame.Rect] | None = None,
+    ):
+        other_npcs = other_npcs or []
+
+        if len(self.path) > 1:
+            target = self.path[self.waypoint_index]
+            dx = target[0] - self.pos.x
+            dy = target[1] - self.pos.y
+            dist = math.hypot(dx, dy)
+
+            if dist <= max(self.arrival_dist, self.speed * delta_time):
+                self.pos.x = target[0]
+                self.pos.y = target[1]
+                self.waypoint_index = (self.waypoint_index + 1) % len(self.path)
+                self.door_facing_timer = 0.0
+                self.gaze_override = None
+            else:
+                self.state = "walk"
+                if abs(dx) >= abs(dy):
+                    move_dir = "right" if dx > 0 else "left"
+                else:
+                    move_dir = "down" if dy > 0 else "up"
+
+                current_facing = self.gaze_override or move_dir
+                if self.is_pointing_at_door(current_facing):
+                    self.door_facing_timer += delta_time
+                    if self.door_facing_timer >= 0.30:
+                        self.gaze_override = self._safe_gaze_direction(move_dir)
+                        current_facing = self.gaze_override
+                        self.door_facing_timer = 0.0
+                else:
+                    self.door_facing_timer = 0.0
+                    if self.gaze_override and not self.is_pointing_at_door(move_dir):
+                        self.gaze_override = None
+                        current_facing = move_dir
+                    elif not self.gaze_override:
+                        current_facing = move_dir
+
+                self.direction = current_facing
+
+                step = min(dist, self.speed * delta_time)
+                old_pos = self.pos.copy()
+                self.pos.x += (dx / dist) * step
+                self.pos.y += (dy / dist) * step
+                self._update_rects()
+
+                if any(self.hitbox.colliderect(obj) for obj in other_npcs):
+                    self.pos = old_pos
+                    self._update_rects()
+
+        self.anim_timer += delta_time
+        frame_time = 0.18
+        if self.anim_timer >= frame_time:
+            self.anim_timer %= frame_time
+            self.frame_index += 1
+        self._set_image()
+
+
 class RoomNPCController:
     """Owns independent NPCs for one room and updates their patrols."""
 
     def __init__(
-        self, room_id: str, bounds: pygame.Rect, solid_objects: list[pygame.Rect]
+        self,
+        room_id: str,
+        bounds: pygame.Rect,
+        solid_objects: list[pygame.Rect],
+        game_mode: str = "hard",
     ):
         self.npcs = []
+        self.game_mode = game_mode
         self._seed = sum(map(ord, room_id))
 
         door_walls = [
@@ -678,6 +790,21 @@ class RoomNPCController:
             }[wall]
             for wall in door_walls
         )
+
+        if game_mode == "normal":
+            fixed_paths = NPC_FIXED_PATROL_PATHS.get(room_id)
+            if fixed_paths is None and room_id in NPC_PATROL_PATHS:
+                fixed_paths = NPC_PATROL_PATHS[room_id][:2]
+            if fixed_paths:
+                for idx, path in enumerate(fixed_paths):
+                    self.npcs.append(
+                        FixedPathNPC(
+                            start_pos=path,
+                            palette_index=idx % 2,
+                            door_targets=door_targets,
+                        )
+                    )
+                return
 
         room_paths = NPC_PATROL_PATHS.get(room_id)
         if room_paths:

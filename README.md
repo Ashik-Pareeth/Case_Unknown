@@ -6,24 +6,19 @@
 
 A 2D top-down noir detective mystery, puzzle, and stealth investigation adventure developed in Python and Pygame.
 
-Players take on the role of an investigator exploring an interconnected, restricted police precinct. Uncover hidden evidence dossiers, decrypt combination safes and security keypads, navigate an interactive blueprint map, and evade vigilant patrolling mob guards who monitor the corridors.
+Players take on the role of an investigator exploring a four-room restricted wing of Central Precinct after the Police Commissioner's murder. Uncover hidden evidence dossiers, unlock a key-sealed passage and a security keypad, navigate an interactive blueprint map, and evade vigilant patrolling mob guards who monitor the corridors.
 
 ---
 
 ## Key Features
 
-- **Multi-Sector Precinct Investigation**:
-  - Nine fully realized, interconnected precinct sectors:
-    - **Crime Scene**: The initial investigation incident room.
-    - **Detective Office**: Precinct 13 central coordination squad room and command desk.
-    - **Evidence Archive**: Classified evidence lockers, case statute shelves, and secure vault.
-    - **Morgue**: Autopsy suite, specimen cabinets, and forensic storage lockers.
-    - **Detention Lockup**: High-security cell block, iron bars, and guard station.
-    - **Interrogation Room**: Soundproofed interview chamber and one-way observation mirror.
-    - **Records Room**: Historic county ledgers, archive cabinets, and clerk workstations.
-    - **Recording Room**: Reel-to-reel audio consoles, surveillance tape spools, and wiretap station.
-    - **Restricted Office**: Directorate executive office, lounge suite, and confidential vault.
-  - Room-to-room transitions with door clearance requirements, PIN keypad gates, and brass key locks.
+- **Four-Room Precinct Investigation ("The Silent Witness")**:
+  - Four interconnected playable rooms forming the main investigation and escape route:
+    - **Commissioner's Office (Crime Scene)**: The initial incident room where the Commissioner was found murdered.
+    - **Records Room**: Historic precinct ledgers, altered case reports, and clerk workstations.
+    - **Recording Room**: Reel-to-reel audio consoles and hidden internal surveillance tapes.
+    - **Restricted Office**: Deputy Commissioner Adrian Voss's private office and the precinct escape stairwell.
+  - Room-to-room transitions with a brass key lock, a 3-digit PIN keypad gate, and an evidence-gated escape exit. (Note: `src/rooms_data.py` and `src/treasure.py` also retain earlier standalone sandbox room and vault definitions that are not connected to the four-room case route.)
 
 - **Stealth AI & Patrolling Mob Guards**:
   - Distinctive mob guard vector sprites styled with wide top hats, dark overcoats, and full-face masks, alongside an inner-room Fixer variant.
@@ -41,11 +36,11 @@ Players take on the role of an investigator exploring an interconnected, restric
     - **Active Leads**: Track real-time objectives and precinct directives.
 
 - **Security Puzzles & Cryptography**:
-  - Interactive mini-game puzzle interfaces including 3-digit combination safes, keypad PIN locks, and tile alignment systems.
-  - Clues and combinations embedded in environmental notes, desk memos, and archived reports.
+  - Interactive 3-digit PIN keypad lock protecting the passage to the Recording Room, with clues embedded in environmental objects.
+  - Additional reusable number-lock and tile-alignment puzzle widgets (`src/puzzles.py`) used by the standalone vault definitions in `src/treasure.py`.
 
-- **Blueprint Precinct Map** (`M` or `Tab` key):
-  - Real-time architectural blueprint showing discovered sectors, interconnected doorways, locked access gates, and player position.
+- **Blueprint Field Map** (`M` or `Tab` key):
+  - Real-time architectural blueprint showing discovered case rooms, interconnected corridors, and current player position.
 
 - **Hybrid Graphics & Lighting Pipeline**:
   - Procedural SVG vector graphics for all character walk cycles, mob guard animations, furniture, and room architecture with native surface caching.
@@ -53,7 +48,7 @@ Players take on the role of an investigator exploring an interconnected, restric
   - Atmosphere-driven ambient tinting, warm desk lamps, wall sconces, and slatted window moonlight rays.
 
 - **Local State Persistence**:
-  - Robust JSON-based save manager (`save_game.json`) automatically persisting player position, current sector, visited rooms, collected evidence, and unlocked gates.
+  - Robust JSON-based save manager (`save_game.json`) automatically persisting player position, current room, visited rooms, collected evidence, found keys, and unlocked gates upon intro completion, evidence/key discovery, gate/puzzle unlocks, and room transitions.
 
 - **Dynamic Audio & Sound Effects Engine**:
   - Centralized audio manager (`src/audio_manager.py`) with zero-external-binary procedural waveform synthesis in pure Python.
@@ -88,7 +83,7 @@ Case_Unknown/
 │   ├── player.py                  # Detective controller, animation states, collision
 │   ├── npc.py                     # Autonomous NPC patrols, vision cones, loop routes
 │   ├── room.py                    # Sector environment renderer, doors, collision walls
-│   ├── rooms_data.py              # Complete data definitions for all 9 precinct sectors
+│   ├── rooms_data.py              # Room definitions for the 4 playable case rooms (plus 5 legacy sandbox rooms)
 │   ├── interaction.py             # Proximity detection, inspect prompts, observation cards
 │   ├── evidence_manager.py        # Evidence states, directives, and connection tracking
 │   ├── evidence_reveal.py         # Evidence discovery and examination presentation modal

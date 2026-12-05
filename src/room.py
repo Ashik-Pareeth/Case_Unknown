@@ -47,6 +47,7 @@ class Room:
         room_data: dict = None,
         treasure_mgr=None,
         evidence_mgr: EvidenceManager | None = None,
+        game_mode: str = "hard",
     ):
         self.room_id = room_id
         self.data = room_data if room_data is not None else ROOMS_DATA.get(room_id, ROOMS_DATA["office"])
@@ -54,6 +55,7 @@ class Room:
         self.subtitle = self.data.get("subtitle", "")
         self.treasure_mgr = treasure_mgr
         self.evidence_mgr = evidence_mgr
+        self.game_mode = game_mode
 
         # Room bounds
         self.rect = pygame.Rect(ROOM_X, ROOM_Y, ROOM_WIDTH, ROOM_HEIGHT)
@@ -93,7 +95,9 @@ class Room:
         # Build walls, doorways, furniture, and interactables
         self._setup_doorways_and_walls()
         self._setup_furniture_and_interactables(interaction_mgr)
-        self.npc_controller = RoomNPCController(self.room_id, self.floor_rect, self.solid_objects)
+        self.npc_controller = RoomNPCController(
+            self.room_id, self.floor_rect, self.solid_objects, game_mode=self.game_mode
+        )
 
         # Door font
         pygame.font.init()

@@ -17,6 +17,7 @@ import os
 import time
 from src.evidence_manager import EvidenceManager
 from src.rooms_data import ROOMS_DATA
+from src.treasure import TreasureManager
 
 DEFAULT_SAVE_FILE = "save_game.json"
 SAVE_VERSION = 2
@@ -51,17 +52,22 @@ class SaveManager:
         visited_rooms: set[str],
         evidence_mgr: EvidenceManager,
         level: int = 1,
+        treasure_mgr: TreasureManager | None = None,
+        game_mode: str = "hard",
     ) -> bool:
         """Persists investigation state to local JSON file (§9)."""
         data = {
             "version": SAVE_VERSION,
             "timestamp": time.time(),
             "level": level,
+            "game_mode": game_mode,
             "current_room_id": current_room_id,
             "player_pos": [player_pos[0], player_pos[1]],
             "visited_rooms": list(visited_rooms),
             "evidence_progression": evidence_mgr.export_save_data(),
         }
+        if treasure_mgr is not None:
+            data["unlocked_treasures"] = treasure_mgr.export_unlocked_ids()
 
         try:
             with open(self.save_path, "w", encoding="utf-8") as f:
@@ -71,7 +77,11 @@ class SaveManager:
             print(f"Error saving game: {e}")
             return False
 
-    def load_game(self, evidence_mgr: EvidenceManager) -> dict | None:
+    def load_game(
+        self,
+        evidence_mgr: EvidenceManager,
+        treasure_mgr: TreasureManager | None = None,
+    ) -> dict | None:
         """Loads and restores investigation state from save file."""
         if not self.has_save():
             return None
@@ -84,8 +94,12 @@ class SaveManager:
             if "evidence_progression" in data:
                 evidence_mgr.import_save_data(data["evidence_progression"])
 
+            if treasure_mgr is not None:
+                treasure_mgr.import_unlocked_ids(data.get("unlocked_treasures", []))
+
             return {
                 "level": data.get("level", 1),
+                "game_mode": data.get("game_mode", "hard"),
                 "current_room_id": data.get("current_room_id", "crime_scene"),
                 "player_pos": tuple(data.get("player_pos", [480, 420])),
                 "visited_rooms": set(data.get("visited_rooms", ["crime_scene"])),

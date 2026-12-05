@@ -84,10 +84,11 @@ def main():
     map_view = PrecinctMapView(treasure_mgr)
 
     # Initial State: Attempt to load saved progress or start in Level 1 Room 1 (directives.txt §4)
-    saved_state = save_mgr.load_game(evidence_mgr)
+    saved_state = save_mgr.load_game(evidence_mgr, treasure_mgr=treasure_mgr)
     if saved_state:
         current_room_id = saved_state["current_room_id"]
         visited_rooms = saved_state["visited_rooms"]
+        game_mode = saved_state.get("game_mode", "hard")
         player = Player(
             start_x=saved_state["player_pos"][0], start_y=saved_state["player_pos"][1]
         )
@@ -95,6 +96,7 @@ def main():
     else:
         current_room_id = "crime_scene"
         visited_rooms = {current_room_id}
+        game_mode = "normal"
         player = Player(start_x=415, start_y=415)
         player.direction = "left"
         player.update_rects()
@@ -107,6 +109,7 @@ def main():
         room_data,
         treasure_mgr,
         evidence_mgr=evidence_mgr,
+        game_mode=game_mode,
     )
 
     active_puzzle = None
@@ -129,6 +132,16 @@ def main():
     DETECTION_THRESHOLD = 0.09
     game_state = STATE_MENU
     previous_music_context = None
+
+    def persist_progress():
+        save_mgr.save_game(
+            current_room_id,
+            (player.pos.x, player.pos.y),
+            visited_rooms,
+            evidence_mgr,
+            treasure_mgr=treasure_mgr,
+            game_mode=game_mode,
+        )
 
     running = True
 
@@ -185,8 +198,12 @@ def main():
                 if action == "RESUME":
                     game_state = STATE_PLAYING
                 elif action == "NEW_GAME":
+                    game_mode = menu.selected_mode
                     evidence_mgr = EvidenceManager()
+                    treasure_mgr.reset()
                     interaction_mgr.set_evidence_manager(evidence_mgr)
+                    interaction_mgr.active_evidence = None
+                    interaction_mgr.is_inspecting = False
                     journal_view = JournalView(evidence_mgr)
                     menu.evidence_mgr = evidence_mgr
                     current_room_id = "crime_scene"
@@ -197,11 +214,18 @@ def main():
                         ROOMS_DATA[current_room_id],
                         treasure_mgr,
                         evidence_mgr=evidence_mgr,
+                        game_mode=game_mode,
                     )
                     player = Player(start_x=415, start_y=415)
                     player.direction = "left"
                     player.update_rects()
                     has_active_game = True
+                    active_puzzle = None
+                    active_treasure_id = None
+                    active_door_gate_id = None
+                    active_door_wall = None
+                    door_hints_shown = set()
+                    active_reveal = None
                     objective_updated = False
                     current_objective = "Find out what the Commissioner was investigating."
                     room_entry_grace = 0.8
@@ -265,6 +289,7 @@ def main():
                         evidence_mgr._queue_toast(
                             "PASSAGE UNLOCKED", "The keypad clicks open."
                         )
+                        persist_progress()
                         active_door_gate_id = None
                         active_door_wall = None
                         active_puzzle = None
@@ -272,6 +297,7 @@ def main():
                     elif active_puzzle.is_solved and active_treasure_id:
                         play_sound("puzzle_solved")
                         treasure_mgr.unlock_treasure(active_treasure_id)
+                        persist_progress()
                         item = treasure_mgr.get_treasure(active_treasure_id)
                         room = Room(
                             interaction_mgr,
@@ -279,6 +305,7 @@ def main():
                             ROOMS_DATA[current_room_id],
                             treasure_mgr,
                             evidence_mgr=evidence_mgr,
+                            game_mode=game_mode,
                         )
                         active_puzzle = None
                         active_treasure_id = None
@@ -323,7 +350,14 @@ def main():
                         continue
 
                 # Interaction modal / dialogue handling
+                prev_recorded = len(evidence_mgr.get_recorded_items())
+                prev_keys = len(evidence_mgr.found_keys)
                 consumed = interaction_mgr.handle_event(event)
+                if (
+                    len(evidence_mgr.get_recorded_items()) > prev_recorded
+                    or len(evidence_mgr.found_keys) > prev_keys
+                ):
+                    persist_progress()
                 if consumed and interaction_mgr.trigger_puzzle_request:
                     t_id = interaction_mgr.trigger_puzzle_request
                     interaction_mgr.trigger_puzzle_request = None
@@ -348,12 +382,7 @@ def main():
                     active_story = None
                     game_state = STATE_PLAYING
                     evidence_mgr._queue_toast("OBJECTIVE", current_objective)
-                    save_mgr.save_game(
-                        current_room_id,
-                        (player.pos.x, player.pos.y),
-                        visited_rooms,
-                        evidence_mgr,
-                    )
+                    persist_progress()
 
         elif game_state == STATE_ENDING:
             if active_story:
@@ -475,13 +504,9 @@ def main():
                     target_data,
                     treasure_mgr,
                     evidence_mgr=evidence_mgr,
+                    game_mode=game_mode,
                 )
-                save_mgr.save_game(
-                    current_room_id,
-                    (player.pos.x, player.pos.y),
-                    visited_rooms,
-                    evidence_mgr,
-                )
+                persist_progress()
                 room_entry_grace = 0.8
                 detection_timer = 0.0
 

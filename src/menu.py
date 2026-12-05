@@ -37,8 +37,10 @@ class MenuSystem:
         self.treasure_mgr = treasure_mgr
         self.exp_mgr = exp_mgr
         self.evidence_mgr = evidence_mgr
-        self.current_screen = "MAIN"  # "MAIN", "EVIDENCE", "CONTROLS"
+        self.current_screen = "MAIN"  # "MAIN", "MODE_SELECT", "EVIDENCE", "CONTROLS"
         self.selected_idx = 0
+        self.selected_mode = "normal"
+        self.mode_selected_idx = 0
         self.anim_time = 0.0
 
         # Fonts
@@ -76,6 +78,22 @@ class MenuSystem:
             by = start_y + i * (btn_h + btn_spacing)
             self.btn_rects.append(pygame.Rect(bx, by, btn_w, btn_h))
 
+        # Mode Selection options & geometry (minimal)
+        self.mode_options = [
+            {"id": "normal", "title": "NORMAL MODE"},
+            {"id": "hard", "title": "HARD MODE"},
+        ]
+        mode_box_w = 340
+        mode_box_h = 200
+        mode_box_x = (SCREEN_WIDTH - mode_box_w) // 2
+        mode_box_y = 260
+        self.mode_panel_rect = pygame.Rect(mode_box_x, mode_box_y, mode_box_w, mode_box_h)
+        self.mode_card_rects = [
+            pygame.Rect(mode_box_x + 30, mode_box_y + 58 + i * 56, mode_box_w - 60, 44)
+            for i in range(len(self.mode_options))
+        ]
+        self.mode_back_rect = pygame.Rect(mode_box_x + (mode_box_w - 110) // 2, mode_box_y + mode_box_h - 34, 110, 24)
+
     def update(self, delta_time: float):
         self.anim_time += delta_time
 
@@ -84,6 +102,10 @@ class MenuSystem:
         Processes menu navigation and returns an action identifier when a button is clicked.
         Returns: 'RESUME', 'NEW_GAME', 'MAP', 'QUIT', or None.
         """
+        # Mode Selection sub-screen
+        if self.current_screen == "MODE_SELECT":
+            return self._handle_mode_select_event(event)
+
         # If in sub-screens, ESC returns to MAIN menu
         if self.current_screen in ("EVIDENCE", "CONTROLS"):
             if event.type == pygame.KEYDOWN and event.key in (pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_SPACE):
@@ -135,7 +157,8 @@ class MenuSystem:
                 return "RESUME"
             return None
         elif option_id == "NEW_GAME":
-            return "NEW_GAME"
+            self.current_screen = "MODE_SELECT"
+            return None
         elif option_id == "MAP":
             return "MAP"
         elif option_id == "EVIDENCE":
@@ -203,6 +226,8 @@ class MenuSystem:
 
         if self.current_screen == "MAIN":
             self._draw_main_menu(surface, has_active_game)
+        elif self.current_screen == "MODE_SELECT":
+            self._draw_mode_select(surface)
         elif self.current_screen == "EVIDENCE":
             self._draw_evidence_dossier(surface)
         elif self.current_screen == "CONTROLS":
@@ -385,3 +410,75 @@ class MenuSystem:
         # Close hint
         close_txt = self.font_card_sub.render("Click anywhere or press [ESC] to return to Main Menu", True, UI_ACCENT_GOLD)
         surface.blit(close_txt, ((SCREEN_WIDTH - close_txt.get_width()) // 2, box_rect.bottom - 24))
+
+    def _handle_mode_select_event(self, event: pygame.event.Event) -> str | None:
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                play_sound("ui_select")
+                self.current_screen = "MAIN"
+                return None
+            elif event.key in (pygame.K_UP, pygame.K_w, pygame.K_LEFT, pygame.K_a):
+                play_sound("ui_select")
+                self.mode_selected_idx = (self.mode_selected_idx - 1) % len(self.mode_options)
+                return None
+            elif event.key in (pygame.K_DOWN, pygame.K_s, pygame.K_RIGHT, pygame.K_d):
+                play_sound("ui_select")
+                self.mode_selected_idx = (self.mode_selected_idx + 1) % len(self.mode_options)
+                return None
+            elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                play_sound("ui_select")
+                self.selected_mode = self.mode_options[self.mode_selected_idx]["id"]
+                self.current_screen = "MAIN"
+                return "NEW_GAME"
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            mpos = event.pos
+            if self.mode_back_rect.collidepoint(mpos):
+                play_sound("ui_select")
+                self.current_screen = "MAIN"
+                return None
+            for i, rect in enumerate(self.mode_card_rects):
+                if rect.collidepoint(mpos):
+                    play_sound("ui_select")
+                    self.mode_selected_idx = i
+                    self.selected_mode = self.mode_options[i]["id"]
+                    self.current_screen = "MAIN"
+                    return "NEW_GAME"
+
+        mpos = window_to_game_position(pygame.mouse.get_pos())
+        for i, rect in enumerate(self.mode_card_rects):
+            if rect.collidepoint(mpos):
+                self.mode_selected_idx = i
+        return None
+
+    def _draw_mode_select(self, surface: pygame.Surface):
+        mpos = window_to_game_position(pygame.mouse.get_pos())
+        box_rect = self.mode_panel_rect
+
+        panel = pygame.Surface(box_rect.size, pygame.SRCALPHA)
+        panel.fill((14, 18, 24, 242))
+        surface.blit(panel, box_rect.topleft)
+        pygame.draw.rect(surface, UI_PANEL_BORDER, box_rect, 2, border_radius=8)
+
+        title = self.font_card_title.render("SELECT MODE", True, UI_TEXT_TITLE)
+        surface.blit(title, title.get_rect(centerx=box_rect.centerx, top=box_rect.y + 18))
+
+        for i, opt in enumerate(self.mode_options):
+            rect = self.mode_card_rects[i]
+            is_selected = i == self.mode_selected_idx
+            is_hover = rect.collidepoint(mpos)
+            active = is_selected or is_hover
+
+            bg = (40, 48, 62) if active else (24, 28, 36)
+            border = UI_ACCENT_GOLD if active else (80, 85, 95)
+            title_col = (255, 235, 175) if active else (210, 215, 225)
+            pygame.draw.rect(surface, bg, rect, border_radius=6)
+            pygame.draw.rect(surface, border, rect, 2 if active else 1, border_radius=6)
+
+            t_surf = self.font_btn.render(opt["title"], True, title_col)
+            surface.blit(t_surf, t_surf.get_rect(center=rect.center))
+
+        back_hover = self.mode_back_rect.collidepoint(mpos)
+        back_txt = self.font_card_sub.render(
+            "BACK [ESC]", True, UI_ACCENT_GOLD if back_hover else UI_TEXT_MUTED
+        )
+        surface.blit(back_txt, back_txt.get_rect(center=self.mode_back_rect.center))

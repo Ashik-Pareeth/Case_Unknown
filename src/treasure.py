@@ -111,6 +111,21 @@ class TreasureManager:
             return True
         return False
 
+    def reset(self) -> None:
+        """Resets all treasure unlock states for a new game."""
+        for treasure in self.treasures.values():
+            treasure.is_unlocked = False
+
+    def export_unlocked_ids(self) -> List[str]:
+        """Returns a list of unlocked treasure IDs for save persistence."""
+        return [item_id for item_id, t in self.treasures.items() if t.is_unlocked]
+
+    def import_unlocked_ids(self, unlocked_ids: List[str]) -> None:
+        """Restores treasure unlock states from saved IDs."""
+        unlocked_set = set(unlocked_ids or [])
+        for item_id, treasure in self.treasures.items():
+            treasure.is_unlocked = item_id in unlocked_set
+
     def create_puzzle(self, item_id: str) -> Optional[BasePuzzle]:
         """Creates an instance of the puzzle mini-game for this treasure."""
         item = self.get_treasure(item_id)
