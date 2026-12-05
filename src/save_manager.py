@@ -16,8 +16,10 @@ import json
 import os
 import time
 from src.evidence_manager import EvidenceManager
+from src.rooms_data import ROOMS_DATA
 
 DEFAULT_SAVE_FILE = "save_game.json"
+SAVE_VERSION = 2
 
 
 class SaveManager:
@@ -33,7 +35,12 @@ class SaveManager:
         try:
             with open(self.save_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            return bool(data and isinstance(data, dict) and data.get("version"))
+            return bool(
+                data
+                and isinstance(data, dict)
+                and data.get("version") == SAVE_VERSION
+                and data.get("current_room_id") in ROOMS_DATA
+            )
         except Exception:
             return False
 
@@ -47,7 +54,7 @@ class SaveManager:
     ) -> bool:
         """Persists investigation state to local JSON file (§9)."""
         data = {
-            "version": 1,
+            "version": SAVE_VERSION,
             "timestamp": time.time(),
             "level": level,
             "current_room_id": current_room_id,

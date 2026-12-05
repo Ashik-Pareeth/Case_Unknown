@@ -54,13 +54,13 @@ class PrecinctMapView:
 
         self.room_nodes = {
             "crime_scene": {
-                "name": "THE CRIME SCENE",
-                "sub": "STUDY  /  MARTIN HALE",
+                "name": "COMMISSIONER'S OFFICE",
+                "sub": "CRIME SCENE  /  PRECINCT",
                 "rect": pygame.Rect(cx - 260 - rw // 2, cy - rh // 2, rw, rh),
             },
             "records_room": {
                 "name": "RECORDS ROOM",
-                "sub": "DIRECTORATE ARCHIVE",
+                "sub": "PRECINCT ARCHIVE",
                 "rect": pygame.Rect(cx - rw // 2, cy - rh // 2, rw, rh),
             },
             "recording_room": {
@@ -70,7 +70,7 @@ class PrecinctMapView:
             },
             "restricted_office": {
                 "name": "RESTRICTED OFFICE",
-                "sub": "DIRECTORATE  /  VOSS",
+                "sub": "DEPUTY COMM.  /  VOSS",
                 "rect": pygame.Rect(cx + 260 - rw // 2, cy + rh // 2 + 42, rw, rh),
             },
         }

@@ -1,15 +1,17 @@
 """
-Automated headless test suite validating directives.txt specifications:
+Automated headless test suite validating the Police Commissioner murder mystery storyline:
 - Progression through narrative understanding and world unlocking (no RPG XP).
 - Evidence states: Undiscovered -> Recorded -> Connected.
-- Prevention of duplicate evidence records (§9).
-- Clue connections and question resolutions (§6).
-- Level 1 room layouts, furniture, and interactables (§4).
-- Progression gates unlocking doors upon recording required clues (§2.3, §7).
-- Evidence Journal 3-tab navigation and rendering (§6).
-- Local JSON save and load persistence (§9).
+- Prevention of duplicate evidence records.
+- Clue connections and question resolutions.
+- Level 1 room layouts, furniture, and interactables.
+- Progression gates (key & keypad) and escape exit unlocking upon recording all evidence.
+- Evidence Journal 3-tab navigation and rendering.
+- Local JSON save and load persistence (and graceful handling of legacy saves).
+- Intro and ending story sequences.
 """
 
+import json
 import os
 import sys
 
@@ -27,7 +29,6 @@ from src.evidence_manager import (
     STATE_UNDISCOVERED,
     STATE_RECORDED,
     STATE_CONNECTED,
-    TYPE_EVIDENCE,
 )
 from src.interaction import InteractionManager
 from src.room import Room
@@ -35,12 +36,13 @@ from src.rooms_data import ROOMS_DATA
 from src.journal_view import JournalView, TAB_EVIDENCE, TAB_CONNECTIONS, TAB_QUESTIONS
 from src.save_manager import SaveManager
 from src.player import Player
+from src.story_screens import create_intro_sequence, create_ending_sequence
 
 
 def test_evidence_states_and_no_duplicates():
-    """Verify evidence state transitions and prevention of duplicate awards (§2.2, §9)."""
+    """Verify evidence state transitions and prevention of duplicate awards."""
     mgr = EvidenceManager()
-    item_id = "hale_autopsy_report"
+    item_id = "commissioner_notes"
 
     # Initially undiscovered
     item = mgr.get_evidence(item_id)
@@ -61,35 +63,40 @@ def test_evidence_states_and_no_duplicates():
 
 
 def test_clue_connections_and_lead_resolution():
-    """Verify that discovering related clues creates connections and resolves leads (§6)."""
+    """Verify that discovering related clues creates connections and resolves leads."""
     mgr = EvidenceManager()
 
     # Before collecting clues
     assert len(mgr.get_discovered_connections()) == 0
-    q_timeline = next(q for q in mgr.get_all_questions() if q.id == "q_hale_timeline")
-    assert q_timeline.resolved is False
+    q_corruption = next(q for q in mgr.get_all_questions() if q.id == "q_corruption_inquiry")
+    assert q_corruption.resolved is False
 
     # Record first clue
-    mgr.record_evidence("hale_autopsy_report")
+    mgr.record_evidence("commissioner_notes")
     assert len(mgr.get_discovered_connections()) == 0
-    assert q_timeline.resolved is False
+    assert q_corruption.resolved is False
 
-    # Record contradicting clue
-    mgr.record_evidence("shattered_chronometer")
+    # Record second clue in Commissioner's Office
+    mgr.record_evidence("missing_evidence_register")
+    assert q_corruption.resolved is True
 
-    # Connection should now be recognized
+    # Record Records Room evidence -> connection should be recognized
+    mgr.record_evidence("altered_police_reports")
     conns = mgr.get_discovered_connections()
-    assert len(conns) >= 1
-    assert any(c.id == "conn_staged_timeline" for c in conns)
-    assert q_timeline.resolved is True
+    assert any(c.id == "conn_records_manipulation" for c in conns)
+    assert mgr.get_evidence("missing_evidence_register").state == STATE_CONNECTED
+    assert mgr.get_evidence("altered_police_reports").state == STATE_CONNECTED
 
-    # Evidence states should now be CONNECTED
-    assert mgr.get_evidence("hale_autopsy_report").state == STATE_CONNECTED
-    assert mgr.get_evidence("shattered_chronometer").state == STATE_CONNECTED
+    # Record Recording Room & Restricted Office evidence -> Voss connection & motive
+    mgr.record_evidence("corrupt_officers_recording")
+    mgr.record_evidence("voss_authorization_doc")
+    assert mgr.has_all_required_evidence() is True
+    assert len(mgr.get_discovered_connections()) == 3
+    assert all(q.resolved for q in mgr.get_all_questions())
 
 
 def test_level1_room_blueprints_and_furniture():
-    """Verify all 4 Level 1 rooms instantiate with valid furniture and solid collisions (§4)."""
+    """Verify all 4 Level 1 rooms instantiate with valid furniture, body, and safe player spawn."""
     pygame.init()
     pygame.display.set_mode((1, 1))
 
@@ -103,56 +110,71 @@ def test_level1_room_blueprints_and_furniture():
         assert len(room.solid_objects) >= 4
         assert len(room.furniture_items) >= 2
 
+    # Verify player starts near the Commissioner's body without overlapping furniture
+    crime_room = Room(interaction_mgr, "crime_scene", ROOMS_DATA["crime_scene"])
+    player = Player(start_x=415, start_y=415)
+    assert not any(player.hitbox.colliderect(solid) for solid in crime_room.solid_objects)
+    assert any(obj.obj_id == "commissioner_body" for obj in interaction_mgr.interactables)
+
 
 def test_progression_gates_and_room_unlocking():
-    """Verify doors are gated until key evidence is recorded in journal (§2.3, §7, §12)."""
+    """Verify key-gated door, keypad gate, and escape exit progression."""
     pygame.init()
     pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 
     evidence_mgr = EvidenceManager()
     interaction_mgr = InteractionManager(evidence_mgr)
 
-    # 1. Start in Room 1: The Crime Scene
+    # 1. Start in Room 1: Commissioner's Office (crime_scene)
     room = Room(interaction_mgr, "crime_scene", ROOMS_DATA["crime_scene"], evidence_mgr=evidence_mgr)
-
-    # Exit door to records room is on the right wall
     exit_door = next(d for d in room.doorways if d["wall"] == "right")
     assert exit_door["gate_id"] == "door_crime_scene_to_records"
 
-    # Player reaches door without recording evidence -> Gate BLOCKS passage
+    # Without key -> Gate BLOCKS passage
     player_hitbox = exit_door["trigger_rect"].copy()
     transition = room.check_door_transitions(player_hitbox)
     assert transition is not None
     assert transition.get("blocked") is True
 
-    # Player inspects and records Martin Hale's desk report
-    interaction_mgr.add_object(
-        obj_id="hale_desk",
-        name="Martin Hale's Study Desk",
-        description="Desk",
-        trigger_rect=pygame.Rect(0, 0, 10, 10),
-        badge_pos=(0, 0),
-        obj_type=TYPE_EVIDENCE,
-        evidence_id="hale_autopsy_report",
-    )
-    evidence_mgr.record_evidence("hale_autopsy_report")
-    assert evidence_mgr.is_gate_unlocked("door_crime_scene_to_records") is True
-
-    # Now player approaches the door again -> Gate allows passage!
+    # Collect Records Room Key -> Gate allows passage
+    assert evidence_mgr.collect_key("records_room_key") is True
     transition_after = room.check_door_transitions(player_hitbox)
     assert transition_after is not None
     assert transition_after.get("blocked") is not True
     assert transition_after["target_room"] == "records_room"
 
+    # 2. Escape exit in Restricted Office is blocked until all 5 evidence items are recorded
+    restricted = Room(interaction_mgr, "restricted_office", ROOMS_DATA["restricted_office"], evidence_mgr=evidence_mgr)
+    escape_door = next(d for d in restricted.doorways if d.get("escape_exit"))
+    escape_rect = escape_door["trigger_rect"].copy()
+
+    blocked_escape = restricted.check_door_transitions(escape_rect)
+    assert blocked_escape is not None
+    assert blocked_escape.get("blocked") is True
+
+    for ev_id in [
+        "commissioner_notes",
+        "missing_evidence_register",
+        "altered_police_reports",
+        "corrupt_officers_recording",
+        "voss_authorization_doc",
+    ]:
+        evidence_mgr.record_evidence(ev_id)
+
+    allowed_escape = restricted.check_door_transitions(escape_rect)
+    assert allowed_escape is not None
+    assert allowed_escape.get("escape") is True
+
 
 def test_journal_view_tabs_and_rendering():
-    """Verify JournalView renders all 3 tabs without graphical errors (§6)."""
+    """Verify JournalView renders all 3 tabs without graphical errors."""
     pygame.init()
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 
     evidence_mgr = EvidenceManager()
-    evidence_mgr.record_evidence("hale_autopsy_report")
-    evidence_mgr.record_evidence("shattered_chronometer")
+    evidence_mgr.record_evidence("commissioner_notes")
+    evidence_mgr.record_evidence("missing_evidence_register")
+    evidence_mgr.record_evidence("altered_police_reports")
 
     journal = JournalView(evidence_mgr)
 
@@ -173,15 +195,24 @@ def test_journal_view_tabs_and_rendering():
 
 
 def test_save_and_load_persistence(tmp_path=None):
-    """Verify local JSON persistence of room, player position, and evidence states (§9)."""
+    """Verify local JSON persistence and graceful rejection of incompatible legacy saves."""
     test_save_file = "test_save_game.json"
     save_mgr = SaveManager(test_save_file)
 
     try:
-        # Create and advance progress
+        # 1. Legacy v1 save is ignored gracefully
+        with open(test_save_file, "w", encoding="utf-8") as f:
+            json.dump({"version": 1, "current_room_id": "crime_scene", "evidence_progression": {"evidence": {"hale_autopsy_report": "recorded"}}}, f)
+        mgr_legacy = EvidenceManager()
+        assert save_mgr.has_save() is False
+        assert save_mgr.load_game(mgr_legacy) is None
+
+        # 2. Current v2 save round-trips cleanly
         mgr1 = EvidenceManager()
-        mgr1.record_evidence("hale_autopsy_report")
-        mgr1.record_evidence("shattered_chronometer")
+        mgr1.collect_key("records_room_key")
+        mgr1.record_evidence("commissioner_notes")
+        mgr1.record_evidence("missing_evidence_register")
+        mgr1.record_evidence("altered_police_reports")
 
         saved = save_mgr.save_game(
             current_room_id="records_room",
@@ -193,30 +224,59 @@ def test_save_and_load_persistence(tmp_path=None):
         assert saved is True
         assert save_mgr.has_save() is True
 
-        # Load in a fresh EvidenceManager
         mgr2 = EvidenceManager()
-        assert not mgr2.is_recorded("hale_autopsy_report")
+        assert not mgr2.is_recorded("commissioner_notes")
 
         loaded = save_mgr.load_game(mgr2)
         assert loaded is not None
         assert loaded["current_room_id"] == "records_room"
         assert loaded["player_pos"] == (250.0, 360.0)
         assert "records_room" in loaded["visited_rooms"]
-
-        # Evidence and connections must be restored exactly
-        assert mgr2.is_recorded("hale_autopsy_report") is True
-        assert mgr2.is_gate_unlocked("door_crime_scene_to_records") is True
+        assert mgr2.has_key("records_room_key") is True
+        assert mgr2.is_recorded("commissioner_notes") is True
         assert len(mgr2.get_discovered_connections()) >= 1
 
     finally:
         save_mgr.delete_save()
 
 
-if __name__ == "__main__":
-    test_evidence_states_and_no_duplicates()
-    test_clue_connections_and_lead_resolution()
-    test_level1_room_blueprints_and_furniture()
-    test_progression_gates_and_room_unlocking()
-    test_journal_view_tabs_and_rendering()
-    test_save_and_load_persistence()
-    print("ALL DIRECTIVES TESTS PASSED SUCCESSFULLY!")
+def test_intro_and_ending_sequences():
+    """Verify intro and ending text sequences render and advance cleanly."""
+    pygame.init()
+    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+
+    intro = create_intro_sequence()
+    assert len(intro.scenes) == 2
+    assert intro.is_finished is False
+
+    intro.update(0.5)
+    intro.draw(screen)
+    intro.handle_event(pygame.event.Event(pygame.KEYDOWN, {"key": pygame.K_SPACE}))
+    assert intro.scene_index == 1
+    assert intro.is_finished is False
+
+    intro.update(0.5)
+    intro.draw(screen)
+    intro.handle_event(pygame.event.Event(pygame.KEYDOWN, {"key": pygame.K_RETURN}))
+    assert intro.is_finished is True
+
+    ending = create_ending_sequence()
+    assert len(ending.scenes) == 1
+    assert ending.is_finished is False
+    ending.update(0.5)
+    ending.draw(screen)
+    ending.handle_event(pygame.event.Event(pygame.KEYDOWN, {"key": pygame.K_SPACE}))
+    assert ending.is_finished is True
+
+
+def test_npc_detection_in_patrolled_rooms():
+    """Verify Commissioner's office is safe while patrolled rooms have active NPCs."""
+    pygame.init()
+    pygame.display.set_mode((1, 1))
+    interaction_mgr = InteractionManager()
+
+    office = Room(interaction_mgr, "crime_scene", ROOMS_DATA["crime_scene"])
+    assert len(office.npc_controller.npcs) == 0
+
+    records = Room(interaction_mgr, "records_room", ROOMS_DATA["records_room"])
+    assert len(records.npc_controller.npcs) >= 1

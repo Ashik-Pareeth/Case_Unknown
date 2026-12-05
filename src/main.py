@@ -31,12 +31,14 @@ from src.settings import (
     UI_TEXT_TITLE,
     FULLSCREEN,
     STATE_MENU,
+    STATE_INTRO,
     STATE_PLAYING,
     STATE_PUZZLE,
     STATE_MAP,
     STATE_JOURNAL,
     STATE_REVEAL,
     STATE_GAME_OVER,
+    STATE_ENDING,
 )
 from src.player import Player
 from src.room import Room
@@ -51,6 +53,7 @@ from src.save_manager import SaveManager
 from src.evidence_reveal import EvidenceRevealModal
 from src.puzzles import NumberLockPuzzle
 from src.game_over import GameOverWindow
+from src.story_screens import create_intro_sequence, create_ending_sequence
 
 
 def main():
@@ -86,7 +89,9 @@ def main():
     else:
         current_room_id = "crime_scene"
         visited_rooms = {current_room_id}
-        player = Player(start_x=SCREEN_WIDTH // 2, start_y=420)
+        player = Player(start_x=415, start_y=415)
+        player.direction = "left"
+        player.update_rects()
         has_active_game = False
 
     room_data = ROOMS_DATA.get(current_room_id, ROOMS_DATA["crime_scene"])
@@ -105,6 +110,14 @@ def main():
     door_hints_shown = set()
     active_reveal = None
     game_over_modal = None
+    active_story = None
+    objective_updated = len(evidence_mgr.get_recorded_items()) > 0
+    current_objective = (
+        "Recover the evidence and escape the precinct."
+        if objective_updated
+        else "Find out what the Commissioner was investigating."
+    )
+    objective_font = pygame.font.SysFont("segoeui", 12, bold=True)
     room_entry_grace = 0.8
     detection_timer = 0.0
     DETECTION_THRESHOLD = 0.09
@@ -159,17 +172,16 @@ def main():
                         treasure_mgr,
                         evidence_mgr=evidence_mgr,
                     )
-                    player = Player(start_x=SCREEN_WIDTH // 2, start_y=420)
+                    player = Player(start_x=415, start_y=415)
+                    player.direction = "left"
+                    player.update_rects()
                     has_active_game = True
+                    objective_updated = False
+                    current_objective = "Find out what the Commissioner was investigating."
                     room_entry_grace = 0.8
                     detection_timer = 0.0
-                    game_state = STATE_PLAYING
-                    save_mgr.save_game(
-                        current_room_id,
-                        (player.pos.x, player.pos.y),
-                        visited_rooms,
-                        evidence_mgr,
-                    )
+                    active_story = create_intro_sequence()
+                    game_state = STATE_INTRO
                 elif action == "MAP":
                     game_state = STATE_MAP
                 elif action == "JOURNAL":
@@ -177,6 +189,13 @@ def main():
                 elif action == "QUIT":
                     running = False
                     break
+
+            # ---------------------------------------------------------
+            # State: INTRO / ENDING
+            # ---------------------------------------------------------
+            elif game_state in (STATE_INTRO, STATE_ENDING):
+                if active_story:
+                    active_story.handle_event(event)
 
             # ---------------------------------------------------------
             # State: JOURNAL
@@ -296,6 +315,27 @@ def main():
         if game_state == STATE_MENU:
             menu.update(delta_time)
 
+        elif game_state == STATE_INTRO:
+            if active_story:
+                active_story.update(delta_time)
+                if active_story.is_finished:
+                    active_story = None
+                    game_state = STATE_PLAYING
+                    evidence_mgr._queue_toast("OBJECTIVE", current_objective)
+                    save_mgr.save_game(
+                        current_room_id,
+                        (player.pos.x, player.pos.y),
+                        visited_rooms,
+                        evidence_mgr,
+                    )
+
+        elif game_state == STATE_ENDING:
+            if active_story:
+                active_story.update(delta_time)
+                if active_story.is_finished:
+                    active_story = None
+                    game_state = STATE_MENU
+
         elif game_state == STATE_MAP:
             map_view.update(delta_time)
 
@@ -325,6 +365,11 @@ def main():
 
             player.update(delta_time, room.solid_objects)
             interaction_mgr.update(delta_time, player.get_interaction_reach())
+
+            if not objective_updated and len(evidence_mgr.get_recorded_items()) > 0:
+                objective_updated = True
+                current_objective = "Recover the evidence and escape the precinct."
+                evidence_mgr._queue_toast("NEW OBJECTIVE", current_objective)
 
             if room_entry_grace > 0:
                 room_entry_grace = max(0.0, room_entry_grace - delta_time)
@@ -385,6 +430,12 @@ def main():
                 elif wall == "bottom":
                     player.pos.y -= 16
                 player.update_rects()
+            elif door and door.get("escape"):
+                play_sound("door_open")
+                save_mgr.clear_save()
+                has_active_game = False
+                active_story = create_ending_sequence()
+                game_state = STATE_ENDING
             elif door:
                 play_sound("door_open")
                 current_room_id = door["target_room"]
@@ -413,6 +464,9 @@ def main():
         # =============================================================
         if game_state == STATE_MENU:
             menu.draw(screen, has_active_game)
+
+        elif game_state in (STATE_INTRO, STATE_ENDING) and active_story:
+            active_story.draw(screen)
 
         elif game_state in (
             STATE_PLAYING,
@@ -467,6 +521,15 @@ def main():
             if game_state == STATE_PLAYING:
                 interaction_mgr.draw_prompt(screen)
                 interaction_mgr.draw_dialogue(screen)
+                if not interaction_mgr.is_inspecting:
+                    obj_label = f"OBJECTIVE: {current_objective}"
+                    obj_surf = objective_font.render(obj_label, True, (225, 205, 145))
+                    pill_w = obj_surf.get_width() + 24
+                    pill = pygame.Surface((pill_w, 28), pygame.SRCALPHA)
+                    pill.fill((16, 20, 26, 205))
+                    pygame.draw.rect(pill, (140, 118, 72, 220), (0, 0, pill_w, 28), 1, border_radius=4)
+                    pill.blit(obj_surf, (12, 6))
+                    screen.blit(pill, (16, 12))
 
             # 3.6 Modals
             if game_state == STATE_JOURNAL:

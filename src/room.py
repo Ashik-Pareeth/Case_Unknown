@@ -141,6 +141,7 @@ class Room:
                 "key_id": door.get("key_id", ""),
                 "pin_code": door.get("pin_code"),
                 "door_hint": door.get("door_hint", ""),
+                "escape_exit": door.get("escape_exit", False),
             })
         else:
             self.solid_objects.append(
@@ -173,6 +174,7 @@ class Room:
                 "key_id": door.get("key_id", ""),
                 "pin_code": door.get("pin_code"),
                 "door_hint": door.get("door_hint", ""),
+                "escape_exit": door.get("escape_exit", False),
             })
         else:
             self.solid_objects.append(
@@ -204,6 +206,7 @@ class Room:
                 "key_id": door.get("key_id", ""),
                 "pin_code": door.get("pin_code"),
                 "door_hint": door.get("door_hint", ""),
+                "escape_exit": door.get("escape_exit", False),
             })
         else:
             self.solid_objects.append(
@@ -236,6 +239,7 @@ class Room:
                 "key_id": door.get("key_id", ""),
                 "pin_code": door.get("pin_code"),
                 "door_hint": door.get("door_hint", ""),
+                "escape_exit": door.get("escape_exit", False),
             })
         else:
             self.solid_objects.append(
@@ -325,6 +329,10 @@ class Room:
         """Returns the door configuration if the player has entered a doorway trigger."""
         for d in self.doorways:
             if player_hitbox.colliderect(d["trigger_rect"]):
+                if d.get("escape_exit"):
+                    if self.evidence_mgr and not self.evidence_mgr.has_all_required_evidence():
+                        return {"blocked": True, "door": d}
+                    return {"escape": True, "door": d}
                 gate_id = d.get("gate_id")
                 key_id = d.get("key_id")
                 if key_id and self.evidence_mgr and not self.evidence_mgr.has_key(key_id):

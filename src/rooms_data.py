@@ -485,11 +485,11 @@ ROOMS_DATA = {
     # LEVEL 1 — THE SILENT WITNESS (directives.txt §4)
     # =========================================================================
 
-    # Room 1: The Crime Scene
+    # Room 1: Commissioner's Office (Crime Scene)
     "crime_scene": {
         "id": "crime_scene",
-        "name": "The Crime Scene — Study of Martin Hale",
-        "subtitle": "Level 1 • Where Martin Hale was discovered deceased at his desk",
+        "name": "Commissioner's Office — Crime Scene",
+        "subtitle": "Central Precinct • Where the Commissioner was found murdered",
         "floor_style": "parquet",
         "colors": {
             "wall": COLOR_WALL,
@@ -515,7 +515,7 @@ ROOMS_DATA = {
                 "label": "East Hallway -> Records Archive",
                 "gate_id": "door_crime_scene_to_records",
                 "key_id": "records_room_key",
-                "gate_msg": "This door needs a key. Search the crime scene carefully.",
+                "gate_msg": "This door needs a key. Search the Commissioner's office carefully.",
             },
         ],
         "wall_decor": [
@@ -534,96 +534,96 @@ ROOMS_DATA = {
                 "prop": "dead_body",
                 "pos": (286, 348),
                 "hitbox": (298, 368, 88, 40),
-                "id": "hale_body",
-                "name": "Martin Hale's Body",
-                "description": "Senior Archivist Martin Hale lies motionless on the floorboards beside his desk. His coat is twisted from a brief struggle.",
+                "id": "commissioner_body",
+                "name": "Commissioner's Body",
+                "description": "Your friend, the Police Commissioner, lies motionless beside his desk. There is no pulse — the murder happened only minutes ago.",
                 "obj_type": "examinable",
             },
             {
                 "prop": "crime_desk",
                 "pos": (390, 245),
                 "hitbox": (398, 290, 164, 65),
-                "id": "hale_desk",
-                "name": "Martin Hale's Study Desk",
-                "description": "Martin Hale was found seated here. An official Preliminary Incident Log is pinned under the paperweight.",
+                "id": "commissioner_desk",
+                "name": "Commissioner's Desk",
+                "description": "Papers are scattered across the blotter. Tucked under the desk lamp are the Commissioner's private investigation notes.",
                 "obj_type": "evidence",
-                "evidence_id": "hale_autopsy_report",
+                "evidence_id": "commissioner_notes",
                 "full_text": (
-                    "INCIDENT REPORT #4092\n"
-                    "Subject: Martin Hale, Senior Archivist.\n"
-                    "Found: Seated upright at study desk, sharp trauma to upper torso.\n"
-                    "Status: Time of death estimated at 21:40. Office window latched from inside.\n"
-                    "Note: Hale's personal diary is missing, but desk drawers remain locked."
+                    "COMMISSIONER'S PRIVATE NOTES:\n"
+                    "Several active criminal investigations have been quietly stalled or buried.\n"
+                    "Case files are being altered to shield an outside criminal operation.\n"
+                    "I cannot trust the chain of command — I need to secure the proof before\n"
+                    "anyone inside the department realizes how much I know."
                 ),
             },
             {
                 "prop": "chair",
                 "pos": (468, 316),
                 "hitbox": (486, 369, 48, 22),
-                "id": "pulled_back_chair",
-                "name": "Hale's Desk Chair",
-                "description": "The chair sits several inches out from the desk, its angle inconsistent with someone who simply stood up.",
+                "id": "overturned_chair",
+                "name": "Commissioner's Desk Chair",
+                "description": "The chair has been knocked askew during a sudden struggle behind the desk.",
                 "obj_type": "examinable",
             },
             {
                 "prop": "bookshelf",
                 "pos": (100, 105),
                 "hitbox": (102, 185, 80, 48),
-                "id": "hale_bookshelf",
-                "name": "Archival Reference Bookshelf",
-                "description": "Dusty municipal census records and regional water distribution surveys from 1950 through 1975.",
+                "id": "commissioner_bookshelf",
+                "name": "Office Bookshelf",
+                "description": "Precinct regulations, criminal statutes, and framed department commendations.",
                 "obj_type": "examinable",
             },
             {
                 "prop": "filing_cabinet",
                 "pos": (780, 120),
                 "hitbox": (784, 170, 56, 42),
-                "id": "hale_cabinet",
-                "name": "Private Filing Cabinet",
-                "description": "Personal research correspondence. A folder labelled 'Project Echo (Classified)' has been emptied.",
-                "obj_type": "examinable",
+                "id": "commissioner_cabinet",
+                "name": "Office Filing Cabinet",
+                "description": "One drawer has been pried open. Inside is an internal audit flagging evidence removed from official records.",
+                "obj_type": "evidence",
+                "evidence_id": "missing_evidence_register",
+                "full_text": (
+                    "EVIDENCE CUSTODY AUDIT:\n"
+                    "Four felony case folders show missing exhibits and unsigned release slips.\n"
+                    "All removals were routed through the Precinct Records Room after hours.\n"
+                    "Note in the Commissioner's margin: 'Check the Records Room ledgers tonight.'"
+                ),
             },
             {
                 "prop": "sofa",
                 "pos": (110, 390),
                 "hitbox": (118, 435, 154, 50),
-                "id": "hale_sofa",
-                "name": "Study Chesterfield Sofa",
-                "description": "Worn leather settee with scattered drafts and reference notes.",
+                "id": "commissioner_sofa",
+                "name": "Office Leather Sofa",
+                "description": "Worn leather sofa where the Commissioner met trusted detectives after hours.",
                 "obj_type": "environmental",
             },
         ],
         "interactables": [
             {
                 "id": "hidden_records_key",
-                "name": "Brass Passage Key",
-                "description": "You find a brass key tucked beneath a loose floorboard near the study desk. It may fit the east passage door.",
+                "name": "Records Room Key",
+                "description": "You find a brass key tucked beneath a loose floorboard near the desk. It unlocks the east door to the Records Room.",
                 "trigger_rect": (610, 390, 64, 45),
                 "badge_pos": (642, 404),
                 "obj_type": "examinable",
                 "key_id": "records_room_key",
                 "image": "assets/assets/key.png",
-                "full_text": "A small brass key, hidden beneath a loose floorboard. The tag reads: EAST RECORDS PASSAGE.",
+                "full_text": "A brass precinct key hidden under the floorboard. The tag reads: RECORDS ROOM.",
             },
             {
-                "id": "shattered_watch",
-                "name": "Shattered Pocket Chronometer",
-                "description": "A heavy gold pocket watch dropped beneath the desk edge. Hands are stopped abruptly at 22:15.",
+                "id": "scattered_papers",
+                "name": "Scattered Documents",
+                "description": "Case folders and loose pages strewn across the floor — someone was frantically searching the office.",
                 "trigger_rect": (330, 285, 60, 50),
                 "badge_pos": (360, 310),
-                "obj_type": "evidence",
-                "evidence_id": "shattered_chronometer",
-                "full_text": (
-                    "ARTIFACT EXAMINATION:\n"
-                    "Heavy brass pocket watch found beneath the desk edge.\n"
-                    "The casing was cracked by sudden blunt impact.\n"
-                    "Hands are frozen at 22:15. Contradicts the 21:40 time of death in the initial dispatch."
-                ),
+                "obj_type": "examinable",
             },
             {
                 "id": "latched_window",
-                "name": "Latched Study Window",
-                "description": "Heavy wooden casement latched tightly from inside. Rain lashes the glass.",
+                "name": "Precinct Office Window",
+                "description": "Rain streaks the dark glass overlooking the precinct courtyard.",
                 "trigger_rect": (170, 95, 100, 50),
                 "badge_pos": (220, 110),
                 "obj_type": "environmental",
@@ -634,8 +634,8 @@ ROOMS_DATA = {
     # Room 2: The Records Room
     "records_room": {
         "id": "records_room",
-        "name": "The Records Room — Directorate Archive",
-        "subtitle": "Level 1 • Official dispatch ledgers and municipal registries",
+        "name": "The Records Room — Precinct Archive",
+        "subtitle": "Central Precinct • Official case reports and evidence custody logs",
         "floor_style": "concrete",
         "colors": {
             "wall": (38, 42, 50),
@@ -656,13 +656,7 @@ ROOMS_DATA = {
                 "wall": "left",
                 "target_room": "crime_scene",
                 "target_pos": (820, 350),
-                "label": "West Passage -> The Crime Scene",
-            },
-            {
-                "wall": "top",
-                "target_room": "archive",
-                "target_pos": (480, 520),
-                "label": "North Passage -> Forensic Evidence Archive",
+                "label": "West Passage -> Commissioner's Office",
             },
             {
                 "wall": "right",
@@ -690,15 +684,15 @@ ROOMS_DATA = {
                 "pos": (200, 115),
                 "hitbox": (204, 165, 56, 42),
                 "id": "ledger_cabinet",
-                "name": "Dispatch Log Cabinet",
-                "description": "Directorate Dispatch Log 1988-B has chemical solvent erasures across October dates.",
+                "name": "Case Reports Cabinet",
+                "description": "Official investigation reports have been rewritten and signed off by the night-shift Records Officer.",
                 "obj_type": "evidence",
-                "evidence_id": "altered_archive_ledger",
+                "evidence_id": "altered_police_reports",
                 "full_text": (
-                    "DIRECTORATE DISPATCH LOG 1988-B:\n"
-                    "Entries for October 12-14 show evident chemical erasure.\n"
-                    "A faint carbon impression underneath reads: 'Requisition - Dossier Echo 4 - Voss, A.'\n"
-                    "Someone altered official records prior to the detective squad arriving."
+                    "PRECINCT RECORDS LOG — ALTERED FILES:\n"
+                    "Three investigation reports have been rewritten to drop key suspect links.\n"
+                    "Transfer initials on the correction slips belong to the night-shift Records Officer.\n"
+                    "A scribbled note tucked inside reads: 'Done per Deputy Commissioner's order.'"
                 ),
             },
             {
@@ -707,7 +701,7 @@ ROOMS_DATA = {
                 "hitbox": (588, 305, 164, 65),
                 "id": "clerk_table",
                 "name": "Records Inspection Table",
-                "description": "Examination desk with ink blotters, chemical solvent bottles, and magnifying glasses.",
+                "description": "A clerk's desk with correction fluid, stamp pads, and shredded evidence release slips.",
                 "obj_type": "examinable",
             },
             {
@@ -715,8 +709,8 @@ ROOMS_DATA = {
                 "pos": (100, 105),
                 "hitbox": (102, 185, 80, 48),
                 "id": "county_archives",
-                "name": "Municipal County Ledgers",
-                "description": "Volumes detailing district budget allocations and historical town council resolutions.",
+                "name": "Precinct Case Archives",
+                "description": "Bound precinct blotters and closed felony case files from the past decade.",
                 "obj_type": "examinable",
             },
         ],
@@ -737,7 +731,7 @@ ROOMS_DATA = {
     "recording_room": {
         "id": "recording_room",
         "name": "The Recording Room — Audio Archive",
-        "subtitle": "Level 1 • Sound playback devices and confidential recorded memos",
+        "subtitle": "Central Precinct • Recorded interviews and internal evidence tapes",
         "floor_style": "parquet",
         "colors": {
             "wall": (44, 46, 52),
@@ -783,15 +777,15 @@ ROOMS_DATA = {
                 "pos": (390, 245),
                 "hitbox": (398, 290, 164, 65),
                 "id": "audio_console",
-                "name": "Dictaphone Audio Playback Console",
-                "description": "A heavy magnetic reel recorder loaded with Martin Hale's final memo reel.",
+                "name": "Audio Playback Console",
+                "description": "A reel-to-reel recorder holding a hidden recording the Commissioner made of corrupt officers.",
                 "obj_type": "evidence",
-                "evidence_id": "hale_magnetic_tape",
+                "evidence_id": "corrupt_officers_recording",
                 "full_text": (
-                    "AUDIO TRANSCRIPT [REEL EXCERPT]:\n"
-                    "HALE (audio raspy): '...if they seal the west archive, it's not to protect the data.\n"
-                    "They are burying the personnel rosters. Adrian Voss signed the transfer order himself...\n"
-                    "Nora tried to warn them. The town... they never even knew what was tested...'"
+                    "AUDIO TRANSCRIPT [RECORDED EVIDENCE]:\n"
+                    "OFFICER 1: 'The Commissioner knows about the altered files. He's taking it public.'\n"
+                    "OFFICER 2: 'Voss already handled him in his office. Just find the remaining copies.'\n"
+                    "OFFICER 1: 'Check every room. If those documents leave this precinct, we're all finished.'"
                 ),
             },
             {
@@ -819,8 +813,8 @@ ROOMS_DATA = {
     # Room 4: The Restricted Office
     "restricted_office": {
         "id": "restricted_office",
-        "name": "The Restricted Office — Adrian Voss",
-        "subtitle": "Level 1 • Directorate Executive Office & Authorization Vault",
+        "name": "Restricted Office — Deputy Commissioner Voss",
+        "subtitle": "Central Precinct • Adrian Voss's private office",
         "floor_style": "parquet",
         "colors": {
             "wall": (35, 38, 45),
@@ -845,6 +839,14 @@ ROOMS_DATA = {
                 "target_pos": (820, 350),
                 "label": "West Passage -> Recording Room",
             },
+            {
+                "wall": "bottom",
+                "target_room": "__ESCAPE__",
+                "target_pos": (480, 520),
+                "label": "South Stairwell -> Precinct Exit",
+                "escape_exit": True,
+                "gate_msg": "You still need all the evidence before escaping the precinct.",
+            },
         ],
         "wall_decor": [
             {"prop": "window", "pos": (710, 16)},
@@ -859,16 +861,16 @@ ROOMS_DATA = {
                 "pos": (390, 235),
                 "hitbox": (398, 280, 164, 65),
                 "id": "voss_desk",
-                "name": "Director Voss's Executive Desk",
-                "description": "Heavy mahogany desk. Pinned to the leather blotter is Executive Authorization #88-C.",
+                "name": "Deputy Commissioner Voss's Desk",
+                "description": "Heavy mahogany desk. Pinned beneath the blotter is a signed authorization linking Adrian Voss to the cover-up.",
                 "obj_type": "evidence",
-                "evidence_id": "voss_authorization_slip",
+                "evidence_id": "voss_authorization_doc",
                 "full_text": (
-                    "DIRECTORATE EXECUTIVE DIRECTIVE:\n"
-                    "Authorized by: Adrian Voss, Operations Directorate.\n"
-                    "Action: Immediate relocation of all Project Echo field journals to deep vault.\n"
-                    "Mandate: No personnel outside Class-4 clearance may review Hale's historical files.\n"
-                    "Signature verified: Adrian Voss."
+                    "INTERNAL AUTHORIZATION — DEPUTY COMMISSIONER:\n"
+                    "Issued by: Adrian Voss, Deputy Commissioner.\n"
+                    "Directive: Suppress all case exhibits linked to the dockside operation and\n"
+                    "reassign the investigating detectives immediately.\n"
+                    "Handwritten postscript: 'Ensure the Commissioner's private notes are recovered tonight.'"
                 ),
             },
             {
@@ -876,17 +878,17 @@ ROOMS_DATA = {
                 "pos": (468, 306),
                 "hitbox": (486, 359, 48, 22),
                 "id": "voss_chair",
-                "name": "Director's Chair",
-                "description": "A high-backed chair kept square to the desk, with no personal effects left on it.",
+                "name": "Deputy Commissioner's Chair",
+                "description": "A high-backed leather chair pushed back hastily, as if Voss left in a hurry.",
                 "obj_type": "examinable",
             },
             {
                 "prop": "safe",
                 "pos": (760, 120),
                 "hitbox": (764, 160, 72, 45),
-                "id": "directorate_vault",
-                "name": "Executive Directorate Safe",
-                "description": "Reinforced steel safe bearing the Directorate seal and marked: 'DOSSIER ECHO - LEVEL 2 DIRECTIVE'.",
+                "id": "voss_safe",
+                "name": "Voss's Office Safe",
+                "description": "Reinforced steel safe standing slightly ajar — cleared out except for shredded criminal-case receipts.",
                 "obj_type": "examinable",
             },
             {
@@ -894,8 +896,8 @@ ROOMS_DATA = {
                 "pos": (110, 390),
                 "hitbox": (118, 435, 154, 50),
                 "id": "executive_sofa",
-                "name": "Formal Leather Settee",
-                "description": "Pristine black leather sofa reserved for high-ranking Directorate officials.",
+                "name": "Office Leather Settee",
+                "description": "Black leather sofa inside the Deputy Commissioner's private office.",
                 "obj_type": "environmental",
             },
         ],

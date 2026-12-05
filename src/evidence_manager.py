@@ -98,20 +98,20 @@ class EvidenceManager:
 
     def _init_level1_narrative(self):
         """Initializes default Level 1 investigative items and questions."""
-        # Level 1 — Room 1 (The Crime Scene)
+        # Level 1 — Room 1 (Commissioner's Office)
         self.register_evidence(
             EvidenceItem(
-                id="hale_autopsy_report",
-                name="Preliminary Incident Log — Martin Hale",
+                id="commissioner_notes",
+                name="Commissioner's Investigation Notes",
                 room_id="crime_scene",
-                room_name="The Crime Scene",
-                short_desc="First responder dispatch noting Martin Hale found deceased at his desk.",
+                room_name="Commissioner's Office",
+                short_desc="Handwritten notes detailing suspected corruption inside the precinct.",
                 full_text=(
-                    "INCIDENT REPORT #4092\n"
-                    "Subject: Martin Hale, Senior Archivist.\n"
-                    "Found: Seated upright at study desk, sharp trauma to upper torso.\n"
-                    "Status: Time of death estimated at 21:40. Office window latched from inside.\n"
-                    "Note: Hale's personal diary is missing, but desk drawers remain locked."
+                    "COMMISSIONER'S PRIVATE NOTES:\n"
+                    "Several active criminal investigations have been quietly stalled or buried.\n"
+                    "Case files are being altered to shield an outside criminal operation.\n"
+                    "I cannot trust the chain of command — I need to secure the proof before\n"
+                    "anyone inside the department realizes how much I know."
                 ),
                 importance="primary",
             )
@@ -119,71 +119,71 @@ class EvidenceManager:
 
         self.register_evidence(
             EvidenceItem(
-                id="shattered_chronometer",
-                name="Shattered Pocket Chronometer",
+                id="missing_evidence_register",
+                name="Missing Evidence Register",
                 room_id="crime_scene",
-                room_name="The Crime Scene",
-                short_desc="Gold pocket watch halted abruptly at 22:15, 35 minutes after estimated death.",
+                room_name="Commissioner's Office",
+                short_desc="Internal audit log flagging multiple physical evidence items removed from custody.",
                 full_text=(
-                    "ARTIFACT EXAMINATION:\n"
-                    "Heavy brass pocket watch found beneath the desk edge.\n"
-                    "The casing was cracked by sudden blunt impact.\n"
-                    "Hands are frozen at 22:15. Contradicts the 21:40 time of death in the initial dispatch."
+                    "EVIDENCE CUSTODY AUDIT:\n"
+                    "Four felony case folders show missing exhibits and unsigned release slips.\n"
+                    "All removals were routed through the Precinct Records Room after hours.\n"
+                    "Note in the Commissioner's margin: 'Check the Records Room ledgers tonight.'"
                 ),
-                importance="secondary",
+                importance="primary",
             )
         )
 
-        # Level 1 — Room 2 (The Records Room)
+        # Level 1 — Room 2 (Records Room)
         self.register_evidence(
             EvidenceItem(
-                id="altered_archive_ledger",
-                name="Altered Directorate Ledger Entry",
+                id="altered_police_reports",
+                name="Altered Police Reports",
                 room_id="records_room",
-                room_name="The Records Room",
-                short_desc="Official dispatch log with three dates systematically scrubbed with chemical solvent.",
+                room_name="Records Room",
+                short_desc="Official case reports with witness names and charges altered by the Records Officer.",
                 full_text=(
-                    "DIRECTORATE DISPATCH LOG 1988-B:\n"
-                    "Entries for October 12-14 show evident chemical erasure.\n"
-                    "A faint carbon impression underneath reads: 'Requisition - Dossier Echo 4 - Voss, A.'\n"
-                    "Someone altered official records prior to the detective squad arriving."
+                    "PRECINCT RECORDS LOG — ALTERED FILES:\n"
+                    "Three investigation reports have been rewritten to drop key suspect links.\n"
+                    "Transfer initials on the correction slips belong to the night-shift Records Officer.\n"
+                    "A scribbled note tucked inside reads: 'Done per Deputy Commissioner's order.'"
                 ),
                 importance="primary",
             )
         )
 
-        # Level 1 — Room 3 (The Recording Room)
+        # Level 1 — Room 3 (Recording Room)
         self.register_evidence(
             EvidenceItem(
-                id="hale_magnetic_tape",
-                name="Damaged Dictaphone Reel — Hale's Final Memo",
+                id="corrupt_officers_recording",
+                name="Corrupt Officers' Recording",
                 room_id="recording_room",
-                room_name="The Recording Room",
-                short_desc="Magnetic cassette recording fragments of Hale's voice referencing Project Echo.",
+                room_name="Recording Room",
+                short_desc="Recorded conversation between corrupt officers implicating Adrian Voss.",
                 full_text=(
-                    "AUDIO TRANSCRIPT [REEL EXCERPT]:\n"
-                    "HALE (audio raspy): '...if they seal the west archive, it's not to protect the data.\n"
-                    "They are burying the personnel rosters. Adrian Voss signed the transfer order himself...\n"
-                    "Nora tried to warn them. The town... they never even knew what was tested...'"
+                    "AUDIO TRANSCRIPT [RECORDED EVIDENCE]:\n"
+                    "OFFICER 1: 'The Commissioner knows about the altered files. He's taking it public.'\n"
+                    "OFFICER 2: 'Voss already handled him in his office. Just find the remaining copies.'\n"
+                    "OFFICER 1: 'Check every room. If those documents leave this precinct, we're all finished.'"
                 ),
                 importance="primary",
             )
         )
 
-        # Level 1 — Room 4 (The Restricted Office)
+        # Level 1 — Room 4 (Restricted Office)
         self.register_evidence(
             EvidenceItem(
-                id="voss_authorization_slip",
-                name="Executive Authorization Slip #88-C",
+                id="voss_authorization_doc",
+                name="Voss's Authorization Document",
                 room_id="restricted_office",
-                room_name="The Restricted Office",
-                short_desc="Official directive on Directorate letterhead with Adrian Voss's personal embossed seal.",
+                room_name="Restricted Office",
+                short_desc="Signed directive from Deputy Commissioner Adrian Voss ordering the evidence cover-up.",
                 full_text=(
-                    "DIRECTORATE EXECUTIVE DIRECTIVE:\n"
-                    "Authorized by: Adrian Voss, Operations Directorate.\n"
-                    "Action: Immediate relocation of all Project Echo field journals to deep vault.\n"
-                    "Mandate: No personnel outside Class-4 clearance may review Hale's historical files.\n"
-                    "Signature verified: Adrian Voss."
+                    "INTERNAL AUTHORIZATION — DEPUTY COMMISSIONER:\n"
+                    "Issued by: Adrian Voss, Deputy Commissioner.\n"
+                    "Directive: Suppress all case exhibits linked to the dockside operation and\n"
+                    "reassign the investigating detectives immediately.\n"
+                    "Handwritten postscript: 'Ensure the Commissioner's private notes are recovered tonight.'"
                 ),
                 importance="primary",
             )
@@ -192,38 +192,44 @@ class EvidenceManager:
         # Questions (§6)
         self.questions = [
             InvestigationQuestion(
-                id="q_hale_timeline",
-                question="Why does Hale's pocket watch contradict the medical dispatch timeline?",
-                lead="Compare the broken chronometer with the first responder report.",
-                required_evidence=["hale_autopsy_report", "shattered_chronometer"],
+                id="q_corruption_inquiry",
+                question="Why was the Commissioner investigating his own department?",
+                lead="Examine the Commissioner's desk and filing cabinet in his office.",
+                required_evidence=["commissioner_notes", "missing_evidence_register"],
             ),
             InvestigationQuestion(
-                id="q_altered_records",
-                question="Who altered the Directorate ledgers and what was removed?",
-                lead="Inspect the chemical erasure marks in the Records Room.",
-                required_evidence=["altered_archive_ledger"],
+                id="q_altered_evidence",
+                question="Who was responsible for removing and altering police evidence?",
+                lead="Check the custody logs and altered files in the Records Room.",
+                required_evidence=["missing_evidence_register", "altered_police_reports"],
             ),
             InvestigationQuestion(
-                id="q_voss_involvement",
-                question="What was Adrian Voss's direct role in Project Echo?",
-                lead="Examine Voss's executive authorizations in the Restricted Office.",
-                required_evidence=["hale_magnetic_tape", "voss_authorization_slip"],
+                id="q_voss_murder",
+                question="What connects Adrian Voss to the Commissioner's murder?",
+                lead="Search the Recording Room and Voss's Restricted Office.",
+                required_evidence=["corrupt_officers_recording", "voss_authorization_doc"],
             ),
         ]
 
         # Connections (§6)
         self.connections = [
             EvidenceConnection(
-                id="conn_staged_timeline",
-                title="Staged Crime Scene Timeline",
-                evidence_ids=["hale_autopsy_report", "shattered_chronometer"],
-                deduction="The 35-minute discrepancy proves someone broke the chronometer to falsify the murder window.",
+                id="conn_records_manipulation",
+                title="Deliberate Records Manipulation",
+                evidence_ids=["missing_evidence_register", "altered_police_reports"],
+                deduction="The missing evidence register and altered reports prove the Records Officer helped cover up the corruption.",
             ),
             EvidenceConnection(
-                id="conn_voss_coverup",
-                title="Directorate Suppression Link",
-                evidence_ids=["altered_archive_ledger", "voss_authorization_slip"],
-                deduction="The erased requisition records match Adrian Voss's executive order sealing Project Echo.",
+                id="conn_voss_involvement",
+                title="Deputy Commissioner's Involvement",
+                evidence_ids=["corrupt_officers_recording", "voss_authorization_doc"],
+                deduction="The officers' recording and Voss's signed authorization directly link Deputy Commissioner Adrian Voss to the cover-up.",
+            ),
+            EvidenceConnection(
+                id="conn_motive_for_murder",
+                title="Motive for the Murder",
+                evidence_ids=["commissioner_notes", "corrupt_officers_recording"],
+                deduction="The Commissioner's notes and the recording confirm Adrian Voss killed him to stop the corruption from being exposed.",
             ),
         ]
 
@@ -299,6 +305,12 @@ class EvidenceManager:
 
     def has_key(self, key_id: str) -> bool:
         return key_id in self.found_keys
+
+    def has_all_required_evidence(self) -> bool:
+        """Returns True once all primary case evidence items have been recorded."""
+        if not self.evidence_db:
+            return False
+        return all(self.is_recorded(item_id) for item_id in self.evidence_db)
 
     def get_recorded_items(self) -> list[EvidenceItem]:
         """Returns all evidence items that have been added to the journal."""
@@ -433,3 +445,6 @@ class EvidenceManager:
         for c in self.connections:
             if c.id in discovered_conns:
                 c.discovered = True
+        for q in self.questions:
+            if q.required_evidence and all(self.is_recorded(e_id) for e_id in q.required_evidence):
+                q.resolved = True

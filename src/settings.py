@@ -56,6 +56,7 @@ DOOR_PASSAGE_COLOR = (12, 14, 18)
 
 # Game State Constants
 STATE_MENU = "menu"
+STATE_INTRO = "intro"
 STATE_PLAYING = "playing"
 STATE_PUZZLE = "puzzle"
 STATE_MAP = "map"
@@ -63,5 +64,6 @@ STATE_EVIDENCE = "evidence"
 STATE_JOURNAL = "journal"
 STATE_REVEAL = "reveal"
 STATE_GAME_OVER = "game_over"
+STATE_ENDING = "ending"
 
 
