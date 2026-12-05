@@ -12,10 +12,12 @@ from src.audio_manager import (
     AudioManager,
     Synthesizer,
     CRIME_SCENE_MUSIC_PATH,
+    NPC_ROOM_MUSIC_PATH,
     get_audio_manager,
     play_sound,
     play_menu_music,
     play_crime_scene_music,
+    play_npc_room_music,
     stop_menu_music,
     play_footstep,
 )
@@ -147,6 +149,17 @@ class TestAudioSystem(unittest.TestCase):
         self.assertTrue(os.path.isfile(CRIME_SCENE_MUSIC_PATH))
 
         play_crime_scene_music()
+        if mgr.enabled:
+            self.assertTrue(mgr.is_music_playing)
+
+        stop_menu_music()
+
+    def test_npc_room_music(self):
+        """Verify the patrol-room soundtrack asset can be played."""
+        mgr = get_audio_manager()
+        self.assertTrue(os.path.isfile(NPC_ROOM_MUSIC_PATH))
+
+        play_npc_room_music()
         if mgr.enabled:
             self.assertTrue(mgr.is_music_playing)
 

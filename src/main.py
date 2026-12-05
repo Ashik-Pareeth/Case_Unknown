@@ -22,6 +22,7 @@ import pygame
 from src.audio_manager import (
     play_crime_scene_music,
     play_menu_music,
+    play_npc_room_music,
     play_sound,
     stop_menu_music,
 )
@@ -143,6 +144,11 @@ def main():
             STATE_ENDING,
         ):
             music_context = "crime_scene"
+        elif room.npc_controller.npcs and game_state not in (
+            STATE_INTRO,
+            STATE_ENDING,
+        ):
+            music_context = "npc_room"
         else:
             music_context = None
 
@@ -151,6 +157,8 @@ def main():
                 play_menu_music()
             elif music_context == "crime_scene":
                 play_crime_scene_music()
+            elif music_context == "npc_room":
+                play_npc_room_music()
             else:
                 stop_menu_music()
             previous_music_context = music_context

@@ -33,6 +33,10 @@ CRIME_SCENE_MUSIC_PATH = os.path.join(
     AUDIO_ASSETS_DIR,
     "The_Unlit_Hallway.mp3",
 )
+NPC_ROOM_MUSIC_PATH = os.path.join(
+    AUDIO_ASSETS_DIR,
+    "One_Final_Gasp.mp3",
+)
 
 
 class Synthesizer:
@@ -403,6 +407,10 @@ class AudioManager:
         """Play the Commissioner's Office ambient music in a continuous loop."""
         self._play_music_track(CRIME_SCENE_MUSIC_PATH)
 
+    def play_npc_room_music(self) -> None:
+        """Play the ambient music used in rooms with patrolling NPCs."""
+        self._play_music_track(NPC_ROOM_MUSIC_PATH)
+
     def _play_music_track(self, track_path: str) -> None:
         if not self.enabled or not os.path.isfile(track_path):
             return
@@ -529,6 +537,11 @@ def play_menu_music() -> None:
 def play_crime_scene_music() -> None:
     """Convenience helper to start the Commissioner's Office music."""
     get_audio_manager().play_crime_scene_music()
+
+
+def play_npc_room_music() -> None:
+    """Convenience helper to start music for rooms with patrolling NPCs."""
+    get_audio_manager().play_npc_room_music()
 
 
 def stop_menu_music() -> None:
