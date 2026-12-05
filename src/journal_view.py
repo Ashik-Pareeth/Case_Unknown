@@ -49,14 +49,14 @@ class JournalView:
 
         # Fonts
         pygame.font.init()
-        self.font_header = pygame.font.SysFont("georgia", 20, bold=True)
-        self.font_tab = pygame.font.SysFont("segoeui", 13, bold=True)
-        self.font_item_title = pygame.font.SysFont("georgia", 14, bold=True)
-        self.font_item_sub = pygame.font.SysFont("segoeui", 11)
-        self.font_body = pygame.font.SysFont("segoeui", 13)
+        self.font_header = pygame.font.SysFont("trebuchetms", 20, bold=True)
+        self.font_tab = pygame.font.SysFont("trebuchetms", 13, bold=True)
+        self.font_item_title = pygame.font.SysFont("trebuchetms", 14, bold=True)
+        self.font_item_sub = pygame.font.SysFont("trebuchetms", 11)
+        self.font_body = pygame.font.SysFont("trebuchetms", 13)
         self.font_doc = pygame.font.SysFont("consolas", 12)
-        self.font_stamp = pygame.font.SysFont("segoeui", 11, bold=True)
-        self.font_footer = pygame.font.SysFont("segoeui", 12)
+        self.font_stamp = pygame.font.SysFont("trebuchetms", 11, bold=True)
+        self.font_footer = pygame.font.SysFont("trebuchetms", 12)
 
     def handle_event(self, event: pygame.event.Event) -> bool:
         """Processes navigation and tab switching. Returns True if closed."""

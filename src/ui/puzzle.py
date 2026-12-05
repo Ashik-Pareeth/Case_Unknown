@@ -9,6 +9,7 @@ from src.settings import (
     UI_SUCCESS_GREEN,
 )
 from src.ui.primitives import draw_noir_panel, draw_button
+from src.ui.display import window_to_game_position
 
 
 def draw_puzzle_frame(component, surface: pygame.Surface):
@@ -59,7 +60,7 @@ def draw_puzzle_frame(component, surface: pygame.Surface):
         1,
     )
 
-    mouse = pygame.mouse.get_pos()
+    mouse = window_to_game_position(pygame.mouse.get_pos())
     draw_button(
         surface,
         component.btn_close_rect,

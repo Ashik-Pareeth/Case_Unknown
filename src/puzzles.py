@@ -23,6 +23,7 @@ from src.settings import (
 )
 from src.audio_manager import play_sound
 from src.ui.puzzle import draw_puzzle_frame
+from src.ui.display import window_to_game_position
 
 
 class BasePuzzle:
@@ -49,12 +50,12 @@ class BasePuzzle:
 
         # Fonts
         pygame.font.init()
-        self.font_title = pygame.font.SysFont("georgia", 20, bold=True)
-        self.font_sub = pygame.font.SysFont("segoeui", 14)
-        self.font_dial = pygame.font.SysFont("georgia", 32, bold=True)
-        self.font_btn = pygame.font.SysFont("segoeui", 13, bold=True)
-        self.font_hint = pygame.font.SysFont("georgia", 14, italic=True)
-        self.font_kicker = pygame.font.SysFont("segoeui", 10, bold=True)
+        self.font_title = pygame.font.SysFont("trebuchetms", 20, bold=True)
+        self.font_sub = pygame.font.SysFont("trebuchetms", 14)
+        self.font_dial = pygame.font.SysFont("trebuchetms", 32, bold=True)
+        self.font_btn = pygame.font.SysFont("trebuchetms", 13, bold=True)
+        self.font_hint = pygame.font.SysFont("trebuchetms", 14, italic=True)
+        self.font_kicker = pygame.font.SysFont("trebuchetms", 10, bold=True)
 
         # Interactive Button Rectangles (cached for mouse clicks)
         self.btn_check_rect = pygame.Rect(self.modal_x + self.modal_w // 2 - 140, self.modal_y + self.modal_h - 68, 130, 36)
@@ -194,7 +195,7 @@ class NumberLockPuzzle(BasePuzzle):
         instr_surf = self.font_sub.render("Align the tumbler dials to unlock the vault. Use [WASD / Arrows / Click]", True, UI_TEXT_MUTED)
         surface.blit(instr_surf, (self.modal_x + 24, self.modal_y + 76))
 
-        mpos = pygame.mouse.get_pos()
+        mpos = window_to_game_position(pygame.mouse.get_pos())
 
         # Render each Tumbler Dial
         for i in range(self.num_digits):

@@ -35,11 +35,11 @@ class GameOverWindow:
         self.finished = False
 
         # Typography
-        self.font_title = pygame.font.SysFont("segoeui", 38, bold=True)
-        self.font_subtitle = pygame.font.SysFont("segoeui", 17)
-        self.font_body = pygame.font.SysFont("segoeui", 14)
-        self.font_label = pygame.font.SysFont("segoeui", 10, bold=True)
-        self.font_prompt = pygame.font.SysFont("segoeui", 11, bold=True)
+        self.font_title = pygame.font.SysFont("trebuchetms", 38, bold=True)
+        self.font_subtitle = pygame.font.SysFont("trebuchetms", 17)
+        self.font_body = pygame.font.SysFont("trebuchetms", 14)
+        self.font_label = pygame.font.SysFont("trebuchetms", 10, bold=True)
+        self.font_prompt = pygame.font.SysFont("trebuchetms", 11, bold=True)
 
         # Popup geometry
         self.width = 500

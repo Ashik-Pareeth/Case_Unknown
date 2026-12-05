@@ -39,12 +39,12 @@ class PrecinctMapView:
 
         # Fonts
         pygame.font.init()
-        self.font_title = pygame.font.SysFont("georgia", 22, bold=True)
-        self.font_sub = pygame.font.SysFont("segoeui", 13)
-        self.font_room_name = pygame.font.SysFont("georgia", 13, bold=True)
-        self.font_room_sub = pygame.font.SysFont("segoeui", 11)
-        self.font_status = pygame.font.SysFont("segoeui", 11, bold=True)
-        self.font_legend = pygame.font.SysFont("segoeui", 12)
+        self.font_title = pygame.font.SysFont("trebuchetms", 22, bold=True)
+        self.font_sub = pygame.font.SysFont("trebuchetms", 13)
+        self.font_room_name = pygame.font.SysFont("trebuchetms", 13, bold=True)
+        self.font_room_sub = pygame.font.SysFont("trebuchetms", 11)
+        self.font_status = pygame.font.SysFont("trebuchetms", 11, bold=True)
+        self.font_legend = pygame.font.SysFont("trebuchetms", 12)
 
         # Active case route: crime scene -> records -> recordings -> restricted office.
         cx = self.map_x + self.map_w // 2

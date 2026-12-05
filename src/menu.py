@@ -27,6 +27,7 @@ from src.settings import (
 from typing import Optional
 from src.treasure import TreasureManager
 from src.experience import ExperienceManager  # accepted for compatibility with older callers
+from src.ui.display import window_to_game_position
 
 
 class MenuSystem:
@@ -42,13 +43,13 @@ class MenuSystem:
 
         # Fonts
         pygame.font.init()
-        self.font_logo = pygame.font.SysFont("georgia", 36, bold=True)
-        self.font_sublogo = pygame.font.SysFont("georgia", 14, italic=True)
-        self.font_btn = pygame.font.SysFont("segoeui", 16, bold=True)
-        self.font_card_title = pygame.font.SysFont("georgia", 15, bold=True)
-        self.font_card_body = pygame.font.SysFont("segoeui", 12)
-        self.font_card_sub = pygame.font.SysFont("segoeui", 11, italic=True)
-        self.font_kicker = pygame.font.SysFont("segoeui", 10, bold=True)
+        self.font_logo = pygame.font.SysFont("trebuchetms", 36, bold=True)
+        self.font_sublogo = pygame.font.SysFont("trebuchetms", 14, italic=True)
+        self.font_btn = pygame.font.SysFont("trebuchetms", 16, bold=True)
+        self.font_card_title = pygame.font.SysFont("trebuchetms", 15, bold=True)
+        self.font_card_body = pygame.font.SysFont("trebuchetms", 12)
+        self.font_card_sub = pygame.font.SysFont("trebuchetms", 11, italic=True)
+        self.font_kicker = pygame.font.SysFont("trebuchetms", 10, bold=True)
         portrait_path = Path(__file__).resolve().parent.parent / "assets" / "legacy_character" / "portraits" / "detective_portrait_v1.png"
         self.detective_portrait = pygame.transform.smoothscale(
             pygame.image.load(str(portrait_path)), (240, 293)
@@ -119,7 +120,7 @@ class MenuSystem:
                     return self._trigger_option(opt_id, has_active_game)
 
         # Mouse hover update
-        mpos = pygame.mouse.get_pos()
+        mpos = window_to_game_position(pygame.mouse.get_pos())
         for i, rect in enumerate(self.btn_rects):
             if rect.collidepoint(mpos):
                 if has_active_game or self.menu_options[i]["id"] != "RESUME":
@@ -208,7 +209,7 @@ class MenuSystem:
             self._draw_controls(surface)
 
     def _draw_main_menu(self, surface: pygame.Surface, has_active_game: bool):
-        mpos = pygame.mouse.get_pos()
+        mpos = window_to_game_position(pygame.mouse.get_pos())
 
         menu_panel = pygame.Surface((388, 382), pygame.SRCALPHA)
         menu_panel.fill((10, 14, 20, 218))

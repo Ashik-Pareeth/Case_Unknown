@@ -29,12 +29,12 @@ class StorySequenceScreen:
         self.is_finished = False
 
         pygame.font.init()
-        self.font_kicker = pygame.font.SysFont("segoeui", 11, bold=True)
-        self.font_title = pygame.font.SysFont("georgia", 22, bold=True)
-        self.font_speaker = pygame.font.SysFont("segoeui", 14, bold=True)
-        self.font_body = pygame.font.SysFont("georgia", 15)
-        self.font_italic = pygame.font.SysFont("georgia", 15, italic=True)
-        self.font_prompt = pygame.font.SysFont("segoeui", 12, bold=True)
+        self.font_kicker = pygame.font.SysFont("trebuchetms", 11, bold=True)
+        self.font_title = pygame.font.SysFont("trebuchetms", 22, bold=True)
+        self.font_speaker = pygame.font.SysFont("trebuchetms", 14, bold=True)
+        self.font_body = pygame.font.SysFont("trebuchetms", 15)
+        self.font_italic = pygame.font.SysFont("trebuchetms", 15, italic=True)
+        self.font_prompt = pygame.font.SysFont("trebuchetms", 12, bold=True)
 
     @property
     def current_scene(self) -> dict:

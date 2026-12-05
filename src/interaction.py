@@ -98,11 +98,11 @@ class InteractionManager:
 
         # Fonts
         pygame.font.init()
-        self.title_font = pygame.font.SysFont("georgia", 18, bold=True)
-        self.badge_font = pygame.font.SysFont("segoeui", 10, bold=True)
-        self.body_font = pygame.font.SysFont("segoeui", 14)
+        self.title_font = pygame.font.SysFont("trebuchetms", 18, bold=True)
+        self.badge_font = pygame.font.SysFont("trebuchetms", 10, bold=True)
+        self.body_font = pygame.font.SysFont("trebuchetms", 14)
         self.doc_font = pygame.font.SysFont("consolas", 12)
-        self.hint_font = pygame.font.SysFont("segoeui", 12)
+        self.hint_font = pygame.font.SysFont("trebuchetms", 12)
 
     def set_evidence_manager(self, evidence_manager: EvidenceManager):
         self.evidence_manager = evidence_manager

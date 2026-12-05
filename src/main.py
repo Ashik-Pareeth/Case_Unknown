@@ -54,17 +54,17 @@ from src.evidence_reveal import EvidenceRevealModal
 from src.puzzles import NumberLockPuzzle
 from src.game_over import GameOverWindow
 from src.story_screens import create_intro_sequence, create_ending_sequence
+from src.ui.display import scale_mouse_event
 
 
 def main():
     pygame.init()
     pygame.font.init()
 
-    flags = pygame.SCALED
-    if FULLSCREEN:
-        flags |= pygame.FULLSCREEN
-
-    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), flags)
+    flags = pygame.FULLSCREEN if FULLSCREEN else 0
+    window_size = (0, 0) if FULLSCREEN else (SCREEN_WIDTH, SCREEN_HEIGHT)
+    pygame.display.set_mode(window_size, flags)
+    screen = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
     pygame.display.set_caption(TITLE)
     clock = pygame.time.Clock()
 
@@ -142,6 +142,7 @@ def main():
         # 1. EVENT PROCESSING
         # =============================================================
         for event in pygame.event.get():
+            event = scale_mouse_event(event)
             if event.type == pygame.QUIT:
                 running = False
                 break
@@ -550,6 +551,9 @@ def main():
             # 3.7 Subtle Journal Toast Notification (§2.3)
             evidence_mgr.render_toast(screen)
 
+        display_surface = pygame.display.get_surface()
+        scaled_frame = pygame.transform.smoothscale(screen, display_surface.get_size())
+        display_surface.blit(scaled_frame, (0, 0))
         pygame.display.flip()
 
     stop_menu_music()

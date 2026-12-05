@@ -23,11 +23,11 @@ class EvidenceRevealModal:
 
         # Fonts
         pygame.font.init()
-        self.font_stamp = pygame.font.SysFont("impact", 17)
-        self.font_header = pygame.font.SysFont("georgia", 18, bold=True)
-        self.font_sub = pygame.font.SysFont("georgia", 12, italic=True)
+        self.font_stamp = pygame.font.SysFont("trebuchetms", 17, bold=True)
+        self.font_header = pygame.font.SysFont("trebuchetms", 18, bold=True)
+        self.font_sub = pygame.font.SysFont("trebuchetms", 12, italic=True)
         self.font_typewriter = pygame.font.SysFont("couriernew", 12, bold=True)
-        self.font_btn = pygame.font.SysFont("segoeui", 13, bold=True)
+        self.font_btn = pygame.font.SysFont("trebuchetms", 13, bold=True)
 
         # Base Modal Dimensions
         self.target_w = 580

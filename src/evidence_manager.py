@@ -91,8 +91,8 @@ class EvidenceManager:
 
         # Fonts
         pygame.font.init()
-        self.font_title = pygame.font.SysFont("georgia", 14, bold=True)
-        self.font_sub = pygame.font.SysFont("segoeui", 12)
+        self.font_title = pygame.font.SysFont("trebuchetms", 14, bold=True)
+        self.font_sub = pygame.font.SysFont("trebuchetms", 12)
 
         self._init_level1_narrative()
 

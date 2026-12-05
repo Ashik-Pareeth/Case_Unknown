@@ -41,8 +41,8 @@ class ExperienceManager:
         self.notif_duration = 3.8
 
         pygame.font.init()
-        self.font_notif_title = pygame.font.SysFont("georgia", 15, bold=True)
-        self.font_notif_body = pygame.font.SysFont("segoeui", 12)
+        self.font_notif_title = pygame.font.SysFont("trebuchetms", 15, bold=True)
+        self.font_notif_body = pygame.font.SysFont("trebuchetms", 12)
         self.font_hud = pygame.font.SysFont("segoeui", 11, bold=True)
         self.font_hud_sub = pygame.font.SysFont("segoeui", 10)
 
