@@ -1,197 +1,357 @@
-# Case Unknown: A 2D Detective Mystery Game
+# Case Unknown: The Silent Witness
 
-[![Python](https://img.shields.io/badge/Python-3.13+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
-[![Pygame](https://img.shields.io/badge/Pygame-2.6.1-green?style=flat)](https://www.pygame.org/)
-[![Graphics](https://img.shields.io/badge/Graphics-SVG%20Vector%20%2B%20Noir%20Art-orange?style=flat)](https://github.com/Ashik-Pareeth/Case_Unknown)
+Case Unknown is a 2D top-down noir detective mystery built in Python and Pygame. The player investigates the murder of the Police Commissioner inside Central Precinct, follows a trail of altered evidence and administrative records, avoids patrolling guards, and submits a final accusation from the Investigation Journal.
 
-A 2D top-down noir detective mystery, puzzle, and stealth investigation adventure developed in Python and Pygame.
+The implemented case contains four playable rooms and 10 primary evidence items. It does not use character XP, combat, or a dialogue tree. Progress comes from recording evidence, recognizing clue relationships, unlocking passages, answering investigative leads, selecting a theory, and completing the final deduction.
 
-Players take on the role of an investigator exploring a four-room restricted wing of Central Precinct after the Police Commissioner's murder. Uncover hidden evidence dossiers, unlock a key-sealed passage and a security keypad, navigate an interactive blueprint map, and evade vigilant patrolling mob guards who monitor the corridors.
+## Implemented Story
 
----
+At 10:05 PM, the Commissioner calls the detective and asks for help at the precinct. He says there are things inside the department that he cannot explain over the phone and tells the detective to come alone.
 
-## Key Features
+At 11:47 PM, the detective enters the Commissioner's Office. The Commissioner is dead beside his desk. Papers are scattered, the precinct is under search, and unnamed officers are looking for the documents the Commissioner kept.
 
-- **Four-Room Precinct Investigation ("The Silent Witness")**:
-  - Four interconnected playable rooms forming the main investigation and escape route:
-    - **Commissioner's Office (Crime Scene)**: The initial incident room where the Commissioner was found murdered.
-    - **Records Room**: Historic precinct ledgers, altered case reports, and clerk workstations.
-    - **Recording Room**: Reel-to-reel audio consoles and hidden internal surveillance tapes.
-    - **Restricted Office**: Deputy Commissioner Adrian Voss's private office and the precinct escape stairwell.
-  - Room-to-room transitions with a brass key lock, a 3-digit PIN keypad gate, and an evidence-gated escape exit. (Note: `src/rooms_data.py` and `src/treasure.py` also retain earlier standalone sandbox room and vault definitions that are not connected to the four-room case route.)
+The investigation reveals an evidence-diversion scheme:
 
-- **Stealth AI & Patrolling Mob Guards**:
-  - Distinctive mob guard vector sprites styled with wide top hats, dark overcoats, and full-face masks, alongside an inner-room Fixer variant.
-  - **Predetermined Invisible Looping Patrols**: Guards follow complex, multi-point routes winding naturally around desks, shelves, and room obstacles without colliding.
-  - **Dynamic Vision Cones**: Forward-projecting 70-degree viewpoint fields with line-of-sight obstruction detection. Solid furniture and walls realistically block guard sightlines.
-  - **Doorway Stare Prevention**: Guards actively avoid aiming their vision cones directly at doors for extended periods (capped below 0.30 seconds) and automatically look away during idle pauses to keep passageways accessible for stealth navigation.
-  - **Detection & Permadeath**: Entering an alert guard's line of sight triggers immediate apprehension and an interactive Game Over screen with save file clearance.
+- Senior administrators diverted and suppressed exhibits from multiple criminal cases.
+- Police reports were rewritten to remove key physical evidence.
+- Deputy Commissioner Adrian Voss authorized the transfers.
+- Voss met the Commissioner privately, then used the following events to conceal the operation.
 
-- **Evidence Dossier & Case Progression**:
-  - Narrative progression model tracking each clue through four states: `Undiscovered -> Discovered -> Recorded -> Connected`.
-  - **Interactive Observation Popups**: Evidence examination cards displaying high-resolution noir illustrations and vintage documents with fallback paper rendering.
-  - **3-Tab Detective Case Journal** (`J` key):
-    - **Discovered Evidence**: Review collected dossiers, transcripts, and photographic evidence.
-    - **Clue Connections**: Trace links between suspects, symbols, and murder weapons.
-    - **Active Leads**: Track real-time objectives and precinct directives.
+The detective never has a direct conversation or confrontation with Voss. The story is reconstructed through documents, scene observations, access logs, correspondence, and a reel-to-reel recording.
 
-- **Security Puzzles & Cryptography**:
-  - Interactive 3-digit PIN keypad lock protecting the passage to the Recording Room, with clues embedded in environmental objects.
-  - Additional reusable number-lock and tile-alignment puzzle widgets (`src/puzzles.py`) used by the standalone vault definitions in `src/treasure.py`.
+## Core Features
 
-- **Blueprint Field Map** (`M` or `Tab` key):
-  - Real-time architectural blueprint showing discovered case rooms, interconnected corridors, and current player position.
+- Four-room connected investigation:
+  - Commissioner's Office / Crime Scene
+  - Records Room
+  - Recording Room
+  - Restricted Office
+- Key-gated east passage from the crime scene
+- Three-digit keypad puzzle for the Records Room's east door
+- Evidence-gated south stairwell exit
+- 10 primary evidence items in the active case
+- Three clue conclusions
+- Four active investigative leads
+- Three competing theories with live plausibility status
+- Three-question final deduction and wrong/correct endings
+- Normal and Hard patrol modes
+- 70-degree guard vision cones with furniture and wall occlusion
+- No-permission stealth capture and save clearing
+- Three-tab-style evidence presentation plus theory and deduction screens
+- Local JSON save and load support
+- Fully synthesized Pygame audio with optional music and sound asset overrides
+- Mouse and keyboard support
 
-- **Hybrid Graphics & Lighting Pipeline**:
-  - Procedural SVG vector graphics for all character walk cycles, mob guard animations, furniture, and room architecture with native surface caching.
-  - 2.5D depth-sorting (Z-ordering) allowing characters to walk realistically in front of and behind desks, sofas, and partitions.
-  - Atmosphere-driven ambient tinting, warm desk lamps, wall sconces, and slatted window moonlight rays.
+## Current Active Route
 
-- **Local State Persistence**:
-  - Robust JSON-based save manager (`save_game.json`) automatically persisting player position, current room, visited rooms, collected evidence, found keys, and unlocked gates upon intro completion, evidence/key discovery, gate/puzzle unlocks, and room transitions.
+```text
+Commissioner's Office
+        |
+        | brass Records Room key
+        v
+Records Room
+        |
+        | keypad code: 4-1-7
+        v
+Recording Room
+        |
+        v
+Restricted Office
+        |
+        | all evidence + final deduction
+        v
+Precinct stairwell / escape
+```
 
-- **Dynamic Audio & Sound Effects Engine**:
-  - Centralized audio manager (`src/audio_manager.py`) with zero-external-binary procedural waveform synthesis in pure Python.
-  - Sixteen responsive audio event cues:
-    - **Investigation**: Document rustle (`inspect_open`), folder close (`inspect_close`), and dramatic minor chord sting (`evidence_reveal`).
-    - **Stealth**: Rhythmic walking footsteps, dissonant alert sting (`guard_alert`), and heavy impact chord (`game_over`).
-    - **Puzzles**: Dial ticks (`puzzle_click`), electronic keypad tones (`puzzle_digit`), vault tumbler unlock chime (`puzzle_solved`), and low rejection buzzer (`puzzle_failed`).
-    - **Traversal**: Timber door unlatch (`door_open`), iron handle rattle (`door_locked`), and relay unlock click (`door_unlocked`).
-    - **Interface**: Blueprint and dossier flips (`journal_flip`), typewriter bell chime (`ui_toast`), and mechanical menu switch clicks (`ui_select`).
-  - Automatic fallback for headless environments and support for drop-in WAV/OGG file overrides in `assets/sounds/`.
+The opening save starts in the Commissioner's Office. The room is currently intentionally free of patrolling NPCs. The Records Room, Recording Room, and Restricted Office contain patrols in Hard mode and fixed two-route patrols in Normal mode.
 
----
+## Evidence in the Active Case
 
-## Project Structure
+### Commissioner's Office
+
+1. **Commissioner's Investigation Notes**
+   - Notes cover three investigations that closed with missing exhibits and repeated transfer codes.
+   - Margin entry: “Same authorization chain. Different cases. This is not an administrative mistake.”
+
+2. **Missing Evidence Register**
+   - Logs cases with exhibits marked “Transferred for Review.”
+   - Several receipts are incomplete or unsigned and reference senior administration.
+
+3. **Commissioner's Personal Appointment Record**
+   - Records a 10:24 PM private meeting with Deputy Commissioner Adrian Voss.
+   - A reminder asks the detective to demand the original transfer sheets.
+
+4. **Crime-scene Observations**
+   - The detective notes no obvious forced entry, two drinking glasses, disturbed furniture, and a torn document.
+   - The scene suggests the Commissioner allowed the visitor inside.
+
+### Records Room
+
+5. **Altered Police Reports**
+   - Three unrelated reports have key exhibit entries removed.
+   - All share internal authorization reference `#AD-19`.
+   - A margin note reads “Revised as per administrative instruction.”
+
+6. **Records Movement and Access Log**
+   - Records after-hours file movement and keycard access.
+   - Voss's keycard entered the Commissioner's Office at 22:24 and exited at 22:46.
+   - Voss's official sign-out records him leaving at 20:15, contradicting the keycard evidence.
+
+### Recording Room
+
+7. **Corrupt Officers' Recording**
+   - Reel 13-B records officers searching for the original register.
+   - One says Voss gave the order to recover everything before morning.
+   - One says the Commissioner “is not going to be a problem anymore.”
+
+### Restricted Office
+
+8. **Voss's Authorization Document**
+   - Administrative Directive `AD-19`, signed by Adrian Voss.
+   - Consolidates and suppresses exhibits from Cases 412, 439, 458, and 471 under restricted custody.
+
+9. **Cleared Safe Inventory**
+   - Lists original transfer receipts and administrative correspondence removed from the safe tonight.
+   - A note says original records should be destroyed after review.
+
+10. **Private Correspondence**
+    - The Commissioner asks Voss why original transfer sheets do not match the register.
+    - Voss invokes his administrative authority and asks the inquiry to remain internal.
+    - The Commissioner's handwritten note says Voss knows the Commissioner has the originals.
+
+## Investigation Journal
+
+Press `J` to open the 860 x 560 pixel detective dossier. It contains five tabs:
+
+1. **Discovered Evidence**
+   - Scrollable recorded evidence list
+   - Room location and `RECORDED` / `CONNECTED` status
+   - Short description and full transcript
+
+2. **Clue Connections**
+   - Three implemented conclusions
+   - **Conclusion 1: Investigating Corruption**
+   - **Conclusion 2: Voss Controlled the Operation**
+   - **Conclusion 3: Voss Murdered the Commissioner**
+
+3. **Active Leads**
+   - Four unresolved/resolved investigative questions
+
+4. **Competing Theories**
+   - Departmental Cover-up
+   - Personal Conflict
+   - Outside Operation
+   - Status and a short explanatory note update as evidence is collected
+   - The player can select a theory as the current focus
+
+5. **Final Deduction**
+   - Three choices for controller, motive, and opportunity
+   - Enter or mouse submission checks the accusation
+   - Correct: closing and complete evidence ending
+   - Incorrect: lesser unresolved ending
+
+The exit also opens the deduction tab if it has not been submitted. This prevents leaving without making the final accusation.
+
+## Clue Deductions
+
+The three clue conclusions are evidence-gated:
+
+- **Investigating Corruption** combines the Commissioner's notes, missing evidence register, and altered reports.
+- **Voss Controlled the Operation** combines the access log, recording, authorization, and cleared safe inventory.
+- **Voss Murdered the Commissioner** combines the appointment record, scene observations, access log, correspondence, and recording.
+
+The final correct answers are:
+
+1. Deputy Commissioner Adrian Voss controlled the evidence-diversion operation.
+2. The Commissioner was murdered to prevent exposure of the operation.
+3. Voss had the opportunity during their private 10:24 PM meeting.
+
+## Main Menu
+
+The title card includes the illustrated detective, rain-lit window, desk lamp, `CASE UNKNOWN` title, and a noir investigation desk panel.
+
+Available menu options are:
+
+- Resume Investigation
+- Open Case File
+- Field Map
+- Investigation Journal
+- Field Guide and Controls
+- Leave Precinct
+
+Starting a new case opens Normal/Hard mode selection. Clicking or keyboard selection starts the opening story sequence.
+
+## Controls
+
+| Action | Controls |
+|---|---|
+| Move | `W A S D` or arrow keys |
+| Inspect / interact / close | `E` or `Space` |
+| Open journal | `J` |
+| Open map | `M` or `Tab` |
+| Pause/menu | `Esc` |
+| Toggle fullscreen | `F11` or `F` |
+| Puzzle dial selection | Arrow keys, `W A S D`, mouse |
+| Puzzle digits | `0`-`9` |
+| Puzzle hint | `H` |
+| Check keypad | `Enter` or `Space` |
+| Scroll inspection text | Mouse wheel |
+
+## Player and Level Rules
+
+- Movement speed is 210 pixels per second.
+- The detective hitbox is 28 x 16 pixels with a four-frame, four-direction animated sprite.
+- The game renders at 960 x 640 and runs at 60 FPS.
+- Fullscreen is enabled by default.
+- Furniture, walls, and NPC hitboxes block movement.
+- Interaction prompts appear near usable objects and can be closed by keyboard or escape.
+- Evidence is changed from `Undiscovered` to `Recorded`, and it becomes `Connected` once its conclusion is discovered.
+- A door key and keypad gate are separate from evidence collection.
+- All 10 evidence items must be recorded before the escape door becomes available.
+- The final deduction must also be submitted before the escape succeeds.
+
+## Doors and Puzzles
+
+### Brass Key Door
+
+The east door in the Commissioner's Office is locked by `records_room_key`. The key is hidden beneath a loose floorboard near the desk. A **KEY FOUND** toast appears after collection.
+
+Attempting the door before finding the key shows **PASSAGE RESTRICTED** and pushes the detective back.
+
+### Recording Room Keypad
+
+The railway painting in the Records Room displays mile markers `4`, `1`, and `7`. The east door opens a three-dial keypad.
+
+- Starting digits: `0, 0, 0`
+- Target: `4, 1, 7`
+- Hint: `H`
+- Wrong entry: red feedback and rejection sound
+- Correct entry: gate marked unlocked and automatic return to play
+
+The keypad can be closed with `Esc`, X, or the close control.
+
+### Exit Stairwell
+
+The stairwell in the Restricted Office is blocked until all 10 primary evidence items are recorded. It then asks for the final deduction. A wrong submitted deduction still allows the escape but starts the lesser ending.
+
+## Stealth and Patrols
+
+Normal mode uses fixed, predictable routes in the Records Room, Recording Room, and Restricted Office. Each of those rooms has two fixed patrol circuits.
+
+Hard mode uses the seeded autonomous patrol system and up to three routes per equipped room. The crime scene has no NPCs. Autonomous guards follow predetermined invisible paths, animate in four directions, avoid doorway-facing for more than 0.30 seconds, and check collisions against furniture.
+
+Each guard uses a 70-degree cone. Detection occurs only when the player's body/hitbox enters the guard viewpoint polygon. Furniture and walls block ray/polygon visibility.
+
+If the player stays in an active guard cone long enough, the guard alert countdown reaches the 0.09-second threshold and the game opens the capture screen. The normal current save is cleared before return to the menu.
+
+## Visuals and Rendering
+
+- Procedural Pygame/SVG-like vector character sprites
+- Four-direction walk and idle animation frames
+- 2.5D depth sorting for furniture and characters
+- Room-specific floor styles and color palettes
+- Warm lamps, wall sconces, moonlight/window effects, and ambient tints
+- Cached room backgrounds and lighting surfaces
+- A 760 x 500 evidence inspection panel
+- A 170-pixel visual card plus document/transcript text
+- PNG evidence assets with parchment fallback rendering
+- A blueprint-style field map
+- A 500 x 250 capture panel
+
+## Saving
+
+The save manager writes `save_game.json` with:
+
+- Save format version
+- Timestamp
+- Level
+- Current room
+- Player position
+- Visited rooms
+- Game mode
+- Evidence states
+- Clue connections
+- Keys and unlocked gates
+- Legacy treasure unlock IDs
+- Selected theory
+- Deduction answers and submission state
+
+Progress is saved after the introduction, evidence discovery, key discovery, gate and treasure unlocking, and room transitions. Loading restores evidence, keys, gates, connections, mode, theory, deduction state, and position.
+
+Capture and successful or unsuccessful escape clear the active save.
+
+## Project Layout
 
 ```text
 Case_Unknown/
 ├── assets/
-│   ├── characters.py              # Detective vector animation frames (4 directions)
-│   ├── props.py                   # Vector furniture, architectural props, and lighting
-│   ├── renderer.py                # Vector compilation and per-pixel alpha surface cache
-│   ├── svg_assets.py              # Centralized vector asset catalog
-│   ├── assets/                    # High-resolution noir clue cards and popup artwork
-│   └── npcs/
-│       ├── __init__.py
-│       └── characters.py          # Mob guard vector sprite definitions and variants
+│   ├── audio/                 # Optional MP3 or drop-in music/audio files
+│   ├── assets/                # Evidence PNG artwork and game-over images
+│   ├── characters.py          # Detective vector animation source
+│   ├── npcs/                  # Mob guard vector assets
+│   ├── props.py               # Legacy/standalone prop definitions
+│   ├── renderer.py            # Vector rendering support
+│   └── svg_assets.py          # Room and character asset catalog
 ├── src/
-│   ├── __init__.py
-│   ├── settings.py                # Display dimensions, framerate, theme palettes, physics
-│   ├── audio_manager.py           # Sound engine, procedural waveform synthesis, volume control
-│   ├── main.py                    # Main game loop, state machine, and event dispatcher
-│   ├── player.py                  # Detective controller, animation states, collision
-│   ├── npc.py                     # Autonomous NPC patrols, vision cones, loop routes
-│   ├── room.py                    # Sector environment renderer, doors, collision walls
-│   ├── rooms_data.py              # Room definitions for the 4 playable case rooms (plus 5 legacy sandbox rooms)
-│   ├── interaction.py             # Proximity detection, inspect prompts, observation cards
-│   ├── evidence_manager.py        # Evidence states, directives, and connection tracking
-│   ├── evidence_reveal.py         # Evidence discovery and examination presentation modal
-│   ├── journal_view.py            # 3-tab Detective Case Journal modal (J key)
-│   ├── map_view.py                # Precinct blueprint map overlay (M / Tab key)
-│   ├── menu.py                    # Main start, pause, and options menu system
-│   ├── puzzles.py                 # Number lock dials, keypads, and puzzle mechanics
-│   ├── game_over.py               # Game Over screen on guard capture with save reset
-│   ├── save_manager.py            # Local JSON save/load persistence (save_game.json)
-│   ├── treasure.py                # Hidden evidence nodes and locked cache points
-│   └── ui/
-│       ├── __init__.py
-│       ├── primitives.py          # UI drawing utilities, panels, and borders
-│       ├── evidence_reader.py     # Dossier transcript reader widgets
-│       ├── interaction_prompt.py  # Floating proximity interaction badges
-│       └── puzzle.py              # Interactive puzzle UI components
+│   ├── main.py                # Main loop and game state machine
+│   ├── settings.py            # Display, room, physics, and state constants
+│   ├── story_screens.py       # Opening, correct ending, and lesser ending
+│   ├── menu.py                # Main menu, mode select, controls, dossier
+│   ├── player.py              # Movement and sprite animation
+│   ├── room.py                # Room geometry, collisions, doors, lighting
+│   ├── rooms_data.py          # Active case plus legacy room definitions
+│   ├── npc.py                 # Normal and autonomous patrol AI
+│   ├── interaction.py         # Proximity prompts and inspection panels
+│   ├── evidence_manager.py    # 10 evidence items, leads, theories, deduction
+│   ├── journal_view.py        # Five-tab Investigation Journal
+│   ├── map_view.py            # Blueprint field map
+│   ├── puzzles.py             # Number and tile puzzles
+│   ├── treasure.py            # Legacy standalone treasure/puzzle definitions
+│   ├── save_manager.py        # JSON persistence
+│   ├── game_over.py           # Capture popup
+│   └── audio_manager.py       # Synthesized and asset-backed audio
 ├── tests/
-│   ├── test_game.py               # Core mechanics, vector compilation, collision tests
-│   ├── test_audio_system.py       # Waveform synthesis, audio manager, volume, and playback tests
-│   ├── test_game_over_and_viewpoint.py # Vision raycasting, obstruction, game over tests
-│   ├── test_predetermined_loop_patrol.py # Multi-point looping routes and door safety tests
-│   ├── test_directives_progression.py   # Narrative directives and progression tests
-│   ├── render_character_preview.py      # Character sprite preview generator
-│   └── render_game_previews.py          # Environmental sector preview renderer
-├── .gitignore                     # Git ignore rules
-├── requirements.txt               # Project Python dependencies
-└── README.md                      # Comprehensive project documentation
+├── README.md
+├── GAMEPLAY_GUIDE.md
+├── storyline.txt
+└── requirements.txt
 ```
 
----
+`src/rooms_data.py` also contains legacy standalone rooms—Detective Office, Evidence Archive, Morgue, Lockup, and Interrogation Room—and `src/treasure.py` contains its separate puzzle vaults. Those legacy areas and five treasures are not part of the active four-room route or 10-item investigation.
 
-## Installation & Setup
+## Installation
 
 ### Prerequisites
 
-- **Python**: Version 3.10 or higher (Python 3.13 recommended)
-- **Pip**: Standard Python package installer
+- Python 3.10 or newer
+- Pygame 2.6.1
 
-### 1. Clone the Repository
+From the repository root:
 
-```bash
-git clone https://github.com/Ashik-Pareeth/Case_Unknown.git
-cd Case_Unknown
-```
-
-### 2. Create and Activate a Virtual Environment
-
-- **Windows (PowerShell)**:
-  ```powershell
-  python -m venv .venv
-  .\.venv\Scripts\Activate.ps1
-  ```
-
-- **Windows (Command Prompt)**:
-  ```cmd
-  python -m venv .venv
-  .\.venv\Scripts\activate.bat
-  ```
-
-- **Linux / macOS**:
-  ```bash
-  python3 -m venv .venv
-  source .venv/bin/activate
-  ```
-
-### 3. Install Dependencies
-
-Install the required packages from `requirements.txt`:
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Running the Game
-
-Launch the application directly from the repository root:
-```bash
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python src/main.py
 ```
 
-### Controls
+Optional fallback commands:
 
-| Action | Keybinding |
-| :--- | :--- |
-| **Move Detective** | `W` `A` `S` `D` or `Arrow Keys` |
-| **Inspect / Interact** | `E` or `Space` (near interactive items, doors, safes) |
-| **Open Detective Journal** | `J` |
-| **Open Blueprint Map** | `M` or `Tab` |
-| **Pause / Main Menu** | `ESC` |
-| **Toggle Fullscreen** | `F11` or `F` |
-| **Close Modal / Dialogue** | `E`, `Space`, or `ESC` |
-| **Navigate UI / Dials** | `Arrow Keys`, `Mouse Click`, or `0`-`9` number keys |
-| **Exit Application** | `ESC` (from main menu) or Window Close button |
+```powershell
+python -m pip install pygame==2.6.1
+```
 
----
+## Testing
 
-## Running Automated Tests
+Run the full suite from the repository root:
 
-Run the complete headless test suite using Python's built-in `unittest` runner:
-```bash
+```powershell
 python -m unittest discover tests
 ```
 
-### Test Coverage Highlights
+The suite covers rendering, movement and collision, patrol behavior, normal/hard mode selection, audio, evidence progression, save/reload, journal tabs, the keypad, wrong/correct deductions, endings, and four-room end-to-end playthrough behavior.
 
-- **`test_game.py`**: Validates vector compilation, animation frame dimensions, player physics, collision boundaries, and interaction prompts.
-- **`test_game_over_and_viewpoint.py`**: Tests vision polygon calculation, player ground-contact detection, solid wall and furniture line-of-sight obstruction, and permadeath save clearing.
-- **`test_predetermined_loop_patrol.py`**: Validates all 24 predetermined looping patrol circuits across all precinct rooms, confirming collision-free paths and verifying that guard vision cones never linger on doors for extended periods.
-- **`test_directives_progression.py`**: Verifies evidence state transitions, gate unlocking, clue connections, and narrative progression.
-- **`test_audio_system.py`**: Verifies waveform synthesis across all 16 sound profiles, volume scaling, mute toggling, cadence throttling, and headless fallback.
+## Reference Documents
+
+- [Gameplay Guide](GAMEPLAY_GUIDE.md) - complete player-facing walkthrough and screen guide
+- [Storyline Design](storyline.txt) - full narrative and evidence design
