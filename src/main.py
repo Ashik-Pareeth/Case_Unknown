@@ -473,7 +473,18 @@ def main():
                 game_state = STATE_PUZZLE
             elif door and door.get("blocked"):
                 play_sound("door_locked")
-                msg = door["door"].get("gate_msg", "This passage is locked.")
+                if door["door"].get("escape_exit"):
+                    missing = [
+                        item
+                        for item in evidence_mgr.evidence_db.values()
+                        if not evidence_mgr.is_recorded(item.id)
+                    ]
+                    if missing:
+                        msg = f"Need {len(missing)}/5: check {missing[0].room_name}"
+                    else:
+                        msg = door["door"].get("gate_msg", "This passage is locked.")
+                else:
+                    msg = door["door"].get("gate_msg", "This passage is locked.")
                 evidence_mgr.show_or_extend_toast("PASSAGE RESTRICTED", msg)
                 wall = door["door"]["wall"]
                 if wall == "right":
