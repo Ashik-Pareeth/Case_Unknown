@@ -92,6 +92,30 @@ class TestGameOverAndViewpoint(unittest.TestCase):
         spotted_point = (first_npc.pos.x + 50, first_npc.pos.y - 48)
         self.assertTrue(controller.check_player_spotted(spotted_point, bounds=bounds))
 
+    def test_all_room_npcs_face_player_on_game_over(self):
+        bounds = pygame.Rect(60, 130, 840, 460)
+        controller = RoomNPCController("office", bounds, [])
+        player = Player(start_x=500, start_y=350)
+        original_positions = [npc.pos.copy() for npc in controller.npcs]
+
+        controller.freeze_at_player((player.pos.x, player.pos.y))
+        controller.update(1.0, bounds, [])
+
+        for npc, original_pos in zip(controller.npcs, original_positions):
+            dx = player.pos.x - npc.pos.x
+            dy = player.pos.y - npc.pos.y
+            expected_direction = (
+                ("right" if dx > 0 else "left")
+                if abs(dx) >= abs(dy)
+                else ("down" if dy > 0 else "up")
+            )
+            self.assertEqual(npc.direction, expected_direction)
+            self.assertEqual(npc.state, "idle")
+            self.assertIs(
+                npc.image, npc.scaled_animations[expected_direction]["idle"][0]
+            )
+            self.assertEqual(npc.pos, original_pos)
+
     def test_save_manager_clear_save(self):
         with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tf:
             temp_path = tf.name

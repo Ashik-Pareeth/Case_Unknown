@@ -7,7 +7,7 @@ SCREEN_WIDTH = 960
 SCREEN_HEIGHT = 640
 FPS = 60
 TITLE = "Case Unknown — Detective Office"
-FULLSCREEN = True  # Default to Fullscreen mode (press F11 to toggle anytime)
+FULLSCREEN = False  # Start windowed for easier screenshot capture (press F11 to toggle)
 
 
 # Room settings

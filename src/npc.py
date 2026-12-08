@@ -385,6 +385,20 @@ class AutonomousNPC:
         self.frame_index %= len(frames)
         self.image = frames[self.frame_index]
 
+    def face_towards(self, target_pos: tuple[float, float]) -> None:
+        dx = target_pos[0] - self.pos.x
+        dy = target_pos[1] - self.pos.y
+
+        if abs(dx) >= abs(dy) and dx:
+            self.direction = "right" if dx > 0 else "left"
+        elif dy:
+            self.direction = "down" if dy > 0 else "up"
+
+        self.state = "idle"
+        self.frame_index = 0
+        self.anim_timer = 0.0
+        self._set_image()
+
     def is_pointing_at_door(
         self, direction: str | None = None, cone_angle: float = 38.0
     ) -> bool:
@@ -777,6 +791,7 @@ class RoomNPCController:
         self.npcs = []
         self.game_mode = game_mode
         self._seed = sum(map(ord, room_id))
+        self.is_frozen = False
 
         door_walls = [
             door["wall"] for door in ROOMS_DATA.get(room_id, {}).get("doors", [])
@@ -832,9 +847,20 @@ class RoomNPCController:
     def update(
         self, delta_time: float, bounds: pygame.Rect, solid_objects: list[pygame.Rect]
     ):
+        if self.is_frozen:
+            return
+
         for index, npc in enumerate(self.npcs):
             other_hitboxes = [other.hitbox for other in self.npcs if other is not npc]
             npc.update(delta_time, bounds, solid_objects, other_hitboxes)
+
+    def face_player(self, player_pos: tuple[float, float]) -> None:
+        for npc in self.npcs:
+            npc.face_towards(player_pos)
+
+    def freeze_at_player(self, player_pos: tuple[float, float]) -> None:
+        self.face_player(player_pos)
+        self.is_frozen = True
 
     def draw_queue(self, surface: pygame.Surface):
         return [

@@ -457,6 +457,7 @@ def main():
                     has_active_game = False
                     interaction_mgr.active_evidence = None
                     interaction_mgr.is_inspecting = False
+                    room.npc_controller.freeze_at_player((player.pos.x, player.pos.y))
                     play_sound("game_over")
                     game_over_modal = GameOverWindow(
                         reason="A patrol officer spotted you inside the restricted corridor.",

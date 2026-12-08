@@ -1,3 +1,5 @@
+the
+
 # Case Unknown - Complete Player Gameplay Guide
 
 ## The player’s role
@@ -8,11 +10,11 @@ This is not a combat game. Most danger comes from avoiding patrol guards and pay
 
 ## 1. Opening the game
 
-The game opens fullscreen at 960 x 640. The default title screen is a dark noir investigation desk.
+The game opens in a 960 x 640 window so it is easier to capture screenshots. Press `F11` or `F` to toggle fullscreen. The default title screen is a dark noir investigation desk.
 
 The left side shows a rain-lit window with vertical and horizontal framing and an illustrated city silhouette. The bottom edge has a wooden desk. A warm desk lamp pool fills part of the scene, and a detective portrait stands on the right. The title reads:
 
-> CASE UNKNOWN  
+> CASE UNKNOWN
 > The Midnight Syndicate Mystery
 
 A central panel contains:
@@ -28,10 +30,10 @@ Resume is unavailable until a valid save exists. Selecting Open Case File change
 
 ## 2. Choosing a mode
 
-| Mode | What the player experiences |
-|---|---|
-| Normal | Two fixed patrol guards in each patrol-equipped room; paths are predictable and guards never pause randomly. |
-| Hard | The autonomous seeded patrol system may use up to three guards in each patrol-equipped room. Movement is less predictable. |
+| Mode   | What the player experiences                                                                                                |
+| ------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Normal | Two fixed patrol guards in each patrol-equipped room; paths are predictable and guards never pause randomly.               |
+| Hard   | The autonomous seeded patrol system may use up to three guards in each patrol-equipped room. Movement is less predictable. |
 
 Normal and Hard only change patrol behavior. They do not change the evidence, puzzles, room order, or final deduction.
 
@@ -94,21 +96,21 @@ At the top-left, the active objective appears in a gold-brass pill. It changes a
 
 ## 5. Movement and controls
 
-| Action | Controls |
-|---|---|
-| Move | `W A S D` or arrow keys |
-| Move diagonally | Hold a combination of movement keys |
-| Inspect / interact | `E` or `Space` |
-| Close an inspection panel | `E`, `Space`, or `Esc` |
-| Open Investigation Journal | `J` |
-| Open blueprint map | `M` or `Tab` |
-| Pause/menu | `Esc` |
-| Toggle fullscreen | `F11` or `F` |
-| Scroll a long inspection | Mouse wheel |
-| Select/rotate a keypad dial | Arrow keys, `W A S D`, or mouse |
-| Direct keypad digit | `0`-`9` |
-| Show keypad hint | `H` |
-| Check keypad | `Enter` or `Space` |
+| Action                      | Controls                            |
+| --------------------------- | ----------------------------------- |
+| Move                        | `W A S D` or arrow keys             |
+| Move diagonally             | Hold a combination of movement keys |
+| Inspect / interact          | `E` or `Space`                      |
+| Close an inspection panel   | `E`, `Space`, or `Esc`              |
+| Open Investigation Journal  | `J`                                 |
+| Open blueprint map          | `M` or `Tab`                        |
+| Pause/menu                  | `Esc`                               |
+| Toggle fullscreen           | `F11` or `F`                        |
+| Scroll a long inspection    | Mouse wheel                         |
+| Select/rotate a keypad dial | Arrow keys, `W A S D`, or mouse     |
+| Direct keypad digit         | `0`-`9`                             |
+| Show keypad hint            | `H`                                 |
+| Check keypad                | `Enter` or `Space`                  |
 
 From the main menu, `W/S` or arrow keys navigate buttons. `Enter` or `Space` activates. `Esc` can return a menu to the previous level or resume an active investigation.
 
@@ -322,11 +324,11 @@ The custom image shows a reel-to-reel recorder with two reels and a red RECORD i
 
 The transcript is:
 
-> OFFICER 1: “Did you find the original register?”  
-> OFFICER 2: “No. He kept copies somewhere.”  
-> OFFICER 1: “The Deputy said we need everything before morning.”  
-> OFFICER 2: “What about the Commissioner?”  
-> OFFICER 1: “He's not going to be a problem anymore.”  
+> OFFICER 1: “Did you find the original register?”
+> OFFICER 2: “No. He kept copies somewhere.”
+> OFFICER 1: “The Deputy said we need everything before morning.”
+> OFFICER 2: “What about the Commissioner?”
+> OFFICER 1: “He's not going to be a problem anymore.”
 > OFFICER 2: “You said that before.”
 
 **What it establishes:** Voss directed officers to recover the Commissioner's copies and knew the Commissioner was no longer to be considered a problem.
@@ -389,12 +391,12 @@ The Commissioner's handwritten final note says:
 
 ## 12. Complete evidence count
 
-| Room | Evidence |
-|---|---|
+| Room                  | Evidence                                                                                     |
+| --------------------- | -------------------------------------------------------------------------------------------- |
 | Commissioner's Office | Investigation Notes, Missing Evidence Register, Appointment Record, Crime-scene Observations |
-| Records Room | Altered Police Reports, Records Movement and Access Log |
-| Recording Room | Corrupt Officers' Recording |
-| Restricted Office | Voss Authorization, Cleared Safe Inventory, Private Correspondence |
+| Records Room          | Altered Police Reports, Records Movement and Access Log                                      |
+| Recording Room        | Corrupt Officers' Recording                                                                  |
+| Restricted Office     | Voss Authorization, Cleared Safe Inventory, Private Correspondence                           |
 
 The active exit requires all 10 evidence items. The former/legacy standalone treasure items do not count toward this case.
 
@@ -625,7 +627,7 @@ The ending sequence begins with a **FINAL JOURNAL ENTRY**:
 
 The second scene is:
 
-> PRECINCT 13  
+> PRECINCT 13
 > CASE FILE 001 - CLOSED
 
 It says the detective exits with the evidence and that the investigation has begun.

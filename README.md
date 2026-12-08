@@ -202,7 +202,7 @@ Starting a new case opens Normal/Hard mode selection. Clicking or keyboard selec
 - Movement speed is 210 pixels per second.
 - The detective hitbox is 28 x 16 pixels with a four-frame, four-direction animated sprite.
 - The game renders at 960 x 640 and runs at 60 FPS.
-- Fullscreen is enabled by default.
+- The game starts in a 960 x 640 window for easier screenshot capture; press `F11` or `F` to toggle fullscreen.
 - Furniture, walls, and NPC hitboxes block movement.
 - Interaction prompts appear near usable objects and can be closed by keyboard or escape.
 - Evidence is changed from `Undiscovered` to `Recorded`, and it becomes `Connected` once its conclusion is discovered.
