@@ -1,22 +1,7 @@
-"""
-Case Unknown — Main Game Application.
-
-A 2D single-player detective mystery game built with pure Python, Pygame, and SVG vector graphics.
-Strictly adheres to directives.txt:
-- Progression through narrative understanding and world unlocking (no traditional RPG XP).
-- Evidence states: Undiscovered -> Discovered -> Recorded -> Connected.
-- Level 1 Investigation: The Silent Witness (4 interconnected rooms).
-- Inspection panel with full readable transcripts and recorded indicators.
-- 3-tab Evidence Journal: Discovered Evidence, Clue Connections, Active Leads.
-- Local JSON save/load persistence.
-"""
-
 from __future__ import annotations
 import sys
 import os
 
-# Ensure repository root is in sys.path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import pygame
 from src.audio_manager import (
@@ -59,8 +44,29 @@ from src.save_manager import SaveManager
 from src.evidence_reveal import EvidenceRevealModal
 from src.puzzles import NumberLockPuzzle
 from src.game_over import GameOverWindow
-from src.story_screens import create_intro_sequence, create_ending_sequence, create_lesser_ending_sequence
+from src.story_screens import (
+    create_intro_sequence,
+    create_ending_sequence,
+    create_lesser_ending_sequence,
+)
 from src.ui.display import scale_mouse_event
+
+# Ensure repository root is in sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+
+"""
+Case Unknown — Main Game Application.
+
+A 2D single-player detective mystery game built with pure Python, Pygame, and SVG vector graphics.
+Strictly adheres to directives.txt:
+- Progression through narrative understanding and world unlocking (no traditional RPG XP).
+- Evidence states: Undiscovered -> Discovered -> Recorded -> Connected.
+- Level 1 Investigation: The Silent Witness (4 interconnected rooms).
+- Inspection panel with full readable transcripts and recorded indicators.
+- 3-tab Evidence Journal: Discovered Evidence, Clue Connections, Active Leads.
+- Local JSON save/load persistence.
+"""
 
 
 def main():
@@ -83,7 +89,8 @@ def main():
     menu = MenuSystem(treasure_mgr, evidence_mgr=evidence_mgr)
     map_view = PrecinctMapView(treasure_mgr)
 
-    # Initial State: Attempt to load saved progress or start in Level 1 Room 1 (directives.txt §4)
+    # Initial State: Attempt to load saved progress or start in Level 1 Room 1
+    # (directives.txt §4)
     saved_state = save_mgr.load_game(evidence_mgr, treasure_mgr=treasure_mgr)
     if saved_state:
         current_room_id = saved_state["current_room_id"]
@@ -227,7 +234,9 @@ def main():
                     door_hints_shown = set()
                     active_reveal = None
                     objective_updated = False
-                    current_objective = "Find out what the Commissioner was investigating."
+                    current_objective = (
+                        "Find out what the Commissioner was investigating."
+                    )
                     room_entry_grace = 0.8
                     detection_timer = 0.0
                     active_story = create_intro_sequence()
@@ -446,7 +455,8 @@ def main():
             if room_entry_grace > 0:
                 room_entry_grace = max(0.0, room_entry_grace - delta_time)
 
-            # Check viewpoint collision with patrolling NPCs (requires physical entry into viewpoint)
+            # Check viewpoint collision with patrolling NPCs (requires physical entry
+            # into viewpoint)
             spotted = (room_entry_grace <= 0) and room.check_player_spotted(player)
             if spotted:
                 if detection_timer == 0.0:
@@ -623,7 +633,13 @@ def main():
                     pill_w = obj_surf.get_width() + 24
                     pill = pygame.Surface((pill_w, 28), pygame.SRCALPHA)
                     pill.fill((16, 20, 26, 205))
-                    pygame.draw.rect(pill, (140, 118, 72, 220), (0, 0, pill_w, 28), 1, border_radius=4)
+                    pygame.draw.rect(
+                        pill,
+                        (140, 118, 72, 220),
+                        (0, 0, pill_w, 28),
+                        1,
+                        border_radius=4,
+                    )
                     pill.blit(obj_surf, (12, 6))
                     screen.blit(pill, (16, 12))
 
