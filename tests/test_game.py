@@ -3,11 +3,12 @@ Automated headless test suite for Case Unknown:
 - Verifies SVG vector generation and sprite animation frames.
 - Verifies player movement and collision resolution.
 - Verifies interactables and dialogue inspection system.
-- Confirms zero dependencies on external raster images.
+- Verifies inspection cards fall back cleanly when optional image assets are absent.
 """
 
 import os
 import sys
+from unittest.mock import patch
 
 # Set headless SDL video driver for headless execution
 os.environ["SDL_VIDEODRIVER"] = "dummy"
@@ -124,7 +125,7 @@ def test_room_and_interaction_inspection():
 
 
 def test_reusable_multiple_rooms_and_doors():
-    """Verify that the reusable Room class initializes all 5 sectors with doors and collision."""
+    """Verify that all active rooms initialize with doors and collision."""
     pygame.init()
     pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 
@@ -134,17 +135,13 @@ def test_reusable_multiple_rooms_and_doors():
     treasure_mgr = TreasureManager()
     interaction_mgr = InteractionManager()
 
-    room_ids = ["office", "archive", "morgue", "lockup", "interrogation"]
+    room_ids = ["crime_scene", "records_room", "recording_room", "restricted_office"]
     for r_id in room_ids:
         r = Room(interaction_mgr, r_id, ROOMS_DATA[r_id], treasure_mgr)
         assert r.room_id == r_id
         assert len(r.solid_objects) >= 4  # Boundary walls + furniture
         assert len(r.furniture_items) >= 2
-        # Check doorways
-        if r_id == "office":
-            assert len(r.doorways) == 2  # right and bottom
-        elif r_id == "archive":
-            assert len(r.doorways) == 3  # left, top, right
+        assert r.doorways
 
         # Verify door trigger detection
         if r.doorways:
@@ -152,7 +149,10 @@ def test_reusable_multiple_rooms_and_doors():
             # Place test rect on the door trigger
             transition = r.check_door_transitions(door["trigger_rect"])
             assert transition is not None
-            assert transition["target_room"] == door["target_room"]
+            if door.get("escape_exit"):
+                assert transition.get("escape") is True
+            else:
+                assert transition["target_room"] == door["target_room"]
 
 
 def test_treasure_manager_and_puzzles():
@@ -212,11 +212,12 @@ def test_blueprint_map_view():
     tm = TreasureManager()
     map_view = PrecinctMapView(tm)
 
-    assert len(map_view.room_nodes) == 5
-    assert set(map_view.room_nodes.keys()) == {"office", "archive", "morgue", "lockup", "interrogation"}
+    assert set(map_view.room_nodes.keys()) == {
+        "crime_scene", "records_room", "recording_room", "restricted_office"
+    }
 
     # Draw map
-    map_view.draw(surf, "office", {"office", "archive"})
+    map_view.draw(surf, "crime_scene", {"crime_scene", "records_room"})
 
     # Test event handling
     event_m = pygame.event.Event(pygame.KEYDOWN, {"key": pygame.K_m})
@@ -245,7 +246,14 @@ def test_menu_system_navigation():
     # New game selection
     menu.selected_idx = 1  # NEW_GAME
     action_new = menu.handle_event(pygame.event.Event(pygame.KEYDOWN, {"key": pygame.K_RETURN}), has_active_game=False)
+    assert action_new is None
+    assert menu.current_screen == "MODE_SELECT"
+
+    # Choosing the default Normal mode starts a new game.
+    action_new = menu.handle_event(pygame.event.Event(pygame.KEYDOWN, {"key": pygame.K_RETURN}), has_active_game=False)
     assert action_new == "NEW_GAME"
+    assert menu.selected_mode == "normal"
+    assert menu.current_screen == "MAIN"
 
     # Draw menu
     menu.draw(surf, has_active_game=True)
@@ -359,20 +367,35 @@ def test_text_overflow_fixes():
     menu.draw(surf, has_active_game=True)
 
 
-def test_no_references_to_images_directory():
-    """Verify that source code and asset python modules never load files from assets/images."""
-    src_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src"))
-    assets_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "assets"))
+def test_inspection_card_falls_back_when_optional_image_is_missing():
+    """Verify inspection cards render their paper fallback if no optional image exists."""
+    from src.interaction import Interactable
 
-    for folder in [src_dir, assets_dir]:
-        for root, _, files in os.walk(folder):
-            for f in files:
-                if f.endswith(".py"):
-                    full_path = os.path.join(root, f)
-                    with open(full_path, "r", encoding="utf-8") as file:
-                        content = file.read()
-                        assert "assets/images" not in content, f"Found legacy image reference in {f}"
-                        assert "assets\\images" not in content, f"Found legacy image reference in {f}"
+    interaction_mgr = InteractionManager()
+    obj = Interactable(
+        "missing_visual_test_item",
+        "Unillustrated evidence",
+        "A record with no optional image.",
+        pygame.Rect(0, 0, 20, 20),
+        (0, 0),
+    )
+
+    fallback_draws = []
+    draw_paper_fallback = interaction_mgr._draw_paper_fallback
+
+    def track_fallback(surface, card):
+        fallback_draws.append(card.copy())
+        draw_paper_fallback(surface, card)
+
+    interaction_mgr.active_object = obj
+    interaction_mgr.is_inspecting = True
+
+    with patch("src.interaction.os.path.isfile", return_value=False):
+        with patch("pygame.image.load") as image_loader:
+            interaction_mgr._draw_paper_fallback = track_fallback
+            interaction_mgr.draw_dialogue(pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT)))
+            assert len(fallback_draws) == 1
+            image_loader.assert_not_called()
 
 
 if __name__ == "__main__":
@@ -384,7 +407,7 @@ if __name__ == "__main__":
     test_treasure_manager_and_puzzles()
     test_blueprint_map_view()
     test_menu_system_navigation()
-    test_no_references_to_images_directory()
+    test_inspection_card_falls_back_when_optional_image_is_missing()
     test_experience_system()
     test_evidence_reveal_modal()
     test_text_overflow_fixes()

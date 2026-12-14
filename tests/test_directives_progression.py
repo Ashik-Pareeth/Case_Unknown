@@ -83,16 +83,16 @@ def test_clue_connections_and_lead_resolution():
     # Record Records Room evidence -> connection should be recognized
     mgr.record_evidence("altered_police_reports")
     conns = mgr.get_discovered_connections()
-    assert any(c.id == "conn_records_manipulation" for c in conns)
+    assert any(c.id == "conn_investigation_corruption" for c in conns)
     assert mgr.get_evidence("missing_evidence_register").state == STATE_CONNECTED
     assert mgr.get_evidence("altered_police_reports").state == STATE_CONNECTED
 
-    # Record Recording Room & Restricted Office evidence -> Voss connection & motive
+    # Other evidence does not resolve leads or conclusions that need additional items.
     mgr.record_evidence("corrupt_officers_recording")
     mgr.record_evidence("voss_authorization_doc")
-    assert mgr.has_all_required_evidence() is True
-    assert len(mgr.get_discovered_connections()) == 3
-    assert all(q.resolved for q in mgr.get_all_questions())
+    assert len(mgr.get_discovered_connections()) == 1
+    assert mgr.has_all_required_evidence() is False
+    assert q_corruption.resolved is True
 
 
 def test_level1_room_blueprints_and_furniture():
@@ -143,7 +143,7 @@ def test_progression_gates_and_room_unlocking():
     assert transition_after.get("blocked") is not True
     assert transition_after["target_room"] == "records_room"
 
-    # 2. Escape exit in Restricted Office is blocked until all 5 evidence items are recorded
+    # 2. Escape exit is blocked until all primary evidence items are recorded.
     restricted = Room(interaction_mgr, "restricted_office", ROOMS_DATA["restricted_office"], evidence_mgr=evidence_mgr)
     escape_door = next(d for d in restricted.doorways if d.get("escape_exit"))
     escape_rect = escape_door["trigger_rect"].copy()
@@ -152,15 +152,10 @@ def test_progression_gates_and_room_unlocking():
     assert blocked_escape is not None
     assert blocked_escape.get("blocked") is True
 
-    for ev_id in [
-        "commissioner_notes",
-        "missing_evidence_register",
-        "altered_police_reports",
-        "corrupt_officers_recording",
-        "voss_authorization_doc",
-    ]:
+    for ev_id in evidence_mgr.evidence_db:
         evidence_mgr.record_evidence(ev_id)
 
+    assert evidence_mgr.has_all_required_evidence() is True
     allowed_escape = restricted.check_door_transitions(escape_rect)
     assert allowed_escape is not None
     assert allowed_escape.get("escape") is True
@@ -261,7 +256,12 @@ def test_intro_and_ending_sequences():
     assert intro.is_finished is True
 
     ending = create_ending_sequence()
-    assert len(ending.scenes) == 1
+    assert len(ending.scenes) == 2
+    assert ending.is_finished is False
+    ending.update(0.5)
+    ending.draw(screen)
+    ending.handle_event(pygame.event.Event(pygame.KEYDOWN, {"key": pygame.K_SPACE}))
+    assert ending.scene_index == 1
     assert ending.is_finished is False
     ending.update(0.5)
     ending.draw(screen)
